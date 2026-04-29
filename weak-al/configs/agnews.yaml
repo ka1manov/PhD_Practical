@@ -1,0 +1,6 @@
+dataset: agnews
+budget: 500
+batch_size: 20
+initial_seed: 20
+epochs: 50
+seeds: [0, 1, 2]
