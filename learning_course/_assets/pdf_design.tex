@@ -1,0 +1,353 @@
+% =====================================================================
+% pdf_design.tex — visual design system for the 55-day Ukrainian
+% learning course PDFs. Cognitive-psychology / neurolinguistics styling:
+% color-coded section boxes, phase color stripes, warm cream paper, etc.
+%
+% Required pandoc variables (passed via -V on command line):
+%   phasenum    -- 1..6
+%   phasecolor  -- hex without # (e.g. C0D4B8)
+%   daynum      -- "01" .. "54"   (string, zero-padded)
+%   daytype     -- "ТЕОРІЯ" / "ПРОЄКТ" / "REVIEW"
+%   daytime     -- e.g. "90 хв"
+%   daytopic    -- short topic phrase
+% =====================================================================
+
+% --- Colors ----------------------------------------------------------
+\usepackage[table]{xcolor}
+
+\definecolor{PaperBG}{HTML}{FAF7F2}
+\definecolor{TextColor}{HTML}{2A2A28}
+\definecolor{SubtleGray}{HTML}{6B6B66}
+\definecolor{LinkColor}{HTML}{2C5F7F}
+
+\definecolor{WarmupBG}{HTML}{DCE9F2}
+\definecolor{WarmupText}{HTML}{1F4A66}
+\definecolor{AhaBG}{HTML}{F4EAC5}
+\definecolor{AhaText}{HTML}{6B4F1A}
+\definecolor{ExplainBG}{HTML}{F2EDE4}
+\definecolor{ExplainText}{HTML}{4A3D2C}
+\definecolor{DeepBG}{HTML}{E9E6DF}
+\definecolor{DeepText}{HTML}{3A3833}
+\definecolor{KeyBG}{HTML}{D6E2CC}
+\definecolor{KeyText}{HTML}{3E5A38}
+\definecolor{CodeBG}{HTML}{2D3B3D}
+\definecolor{CodeText}{HTML}{E8E2D4}
+\definecolor{MicroBG}{HTML}{F4D9BE}
+\definecolor{MicroText}{HTML}{804A1E}
+\definecolor{TeachBG}{HTML}{DDD0E5}
+\definecolor{TeachText}{HTML}{4A2E66}
+\definecolor{SelfCheckBG}{HTML}{F4D2CC}
+\definecolor{SelfText}{HTML}{7A2E2E}
+\definecolor{FlashBG}{HTML}{FFFFFF}
+\definecolor{FlashAlt}{HTML}{F5F2EC}
+\definecolor{LitBG}{HTML}{E5E2DC}
+\definecolor{LitText}{HTML}{4A4640}
+\definecolor{DefenseBG}{HTML}{F0C8C2}
+\definecolor{DefenseText}{HTML}{6B2820}
+\definecolor{LinksBG}{HTML}{DCE9F2}
+\definecolor{LinksText}{HTML}{1F4A66}
+
+% Phase color (overridden via \PhaseColor command below or by user variable)
+\definecolor{PhaseColor}{HTML}{B8D4E0}  % default = Phase 1
+
+% --- Page geometry & background -------------------------------------
+\usepackage{geometry}
+% (geometry options come from pandoc -V geometry= flags, but we add background)
+% xcolor already provides \pagecolor — no separate pagecolor package needed.
+\pagecolor{PaperBG}
+\color{TextColor}
+
+% --- Line spacing ---------------------------------------------------
+\usepackage{setspace}
+\setstretch{1.35}
+
+% --- Hyperref color -------------------------------------------------
+% \hypersetup is called by pandoc; here we just stash defaults to apply
+% at \begin{document} (after hyperref is loaded).
+\makeatletter
+\AtBeginDocument{%
+  \@ifpackageloaded{hyperref}{%
+    \hypersetup{
+      colorlinks=true,
+      linkcolor=LinkColor,
+      urlcolor=LinkColor,
+      citecolor=LinkColor,
+    }%
+  }{}%
+}
+\makeatother
+
+% --- tcolorbox setup ------------------------------------------------
+\usepackage{tcolorbox}
+\tcbuselibrary{skins}
+\tcbuselibrary{breakable}
+
+% Shared style: rounded corners, left bar accent, sans-serif title bar.
+\tcbset{
+  coursebox/.style={
+    enhanced,
+    breakable,
+    arc=3pt,
+    boxrule=0.6pt,
+    leftrule=5pt,
+    left=8pt, right=8pt, top=8pt, bottom=8pt,
+    boxsep=2pt,
+    fonttitle=\bfseries\sffamily\small,
+    coltitle=white,
+    attach boxed title to top left={yshift=-2mm, xshift=4mm},
+    boxed title style={
+      sharp corners=northwest,
+      arc=2pt,
+      boxrule=0pt,
+      top=2pt, bottom=2pt, left=6pt, right=6pt,
+    },
+    top=14pt,
+  },
+}
+
+% --- Box definitions, one per section type --------------------------
+% Each tcolorbox env takes one optional argument: a custom title to
+% append after the default label.
+
+\newtcolorbox{warmupbox}[1][]{coursebox,
+  colback=WarmupBG, colframe=WarmupText, colbacktitle=WarmupText,
+  title={Розминка #1}}
+
+\newtcolorbox{explainbox}[1][]{coursebox,
+  colback=ExplainBG, colframe=ExplainText!70, colbacktitle=ExplainText,
+  title={Пояснення «як для 10-річного» #1}}
+
+\newtcolorbox{deepbox}[1][]{coursebox,
+  colback=DeepBG, colframe=DeepText!70, colbacktitle=DeepText,
+  title={Розгортаємо тему #1}}
+
+\newtcolorbox{keybox}[1][]{coursebox,
+  colback=KeyBG, colframe=KeyText, colbacktitle=KeyText,
+  title={Ключові факти #1}}
+
+\newtcolorbox{codebox}[1][]{coursebox,
+  colback=CodeBG, colframe=CodeBG, colbacktitle=CodeBG!70!white,
+  coltext=CodeText,
+  fontupper=\ttfamily\small,
+  title={Покажи в коді #1}}
+
+\newtcolorbox{microbox}[1][]{coursebox,
+  colback=MicroBG, colframe=MicroText, colbacktitle=MicroText,
+  title={Мікро-завдання #1}}
+
+\newtcolorbox{recallbox}[1][]{coursebox,
+  colback=MicroBG, colframe=MicroText, colbacktitle=MicroText,
+  title={Згадай (warmup) #1}}
+
+\newtcolorbox{teachbox}[1][]{coursebox,
+  colback=TeachBG, colframe=TeachText, colbacktitle=TeachText,
+  title={Поясни сам (Teach-it-back) #1}}
+
+\newtcolorbox{defensebox}[1][]{coursebox,
+  colback=DefenseBG, colframe=DefenseText, colbacktitle=DefenseText,
+  title={Питання комісії #1}}
+
+\newtcolorbox{selfcheckbox}[1][]{coursebox,
+  colback=SelfCheckBG, colframe=SelfText, colbacktitle=SelfText,
+  title={Самоперевірка #1}}
+
+\newtcolorbox{flashbox}[1][]{coursebox,
+  colback=FlashBG, colframe=SubtleGray, colbacktitle=SubtleGray,
+  title={Картки для повторення #1}}
+
+\newtcolorbox{litbox}[1][]{coursebox,
+  colback=LitBG, colframe=LitText, colbacktitle=LitText,
+  fontupper=\itshape,
+  title={Ключова література #1}}
+
+\newtcolorbox{linksbox}[1][]{coursebox,
+  colback=LinksBG, colframe=LinksText, colbacktitle=LinksText,
+  title={Зв'язки з іншими днями #1}}
+
+\newtcolorbox{goalbox}[1][]{coursebox,
+  colback=KeyBG, colframe=KeyText, colbacktitle=KeyText,
+  title={Ціль дня #1}}
+
+\newtcolorbox{timebox}[1][]{coursebox,
+  colback=ExplainBG, colframe=ExplainText!50, colbacktitle=ExplainText!70,
+  fontupper=\small,
+  title={Час #1}}
+
+\newtcolorbox{prereqbox}[1][]{coursebox,
+  colback=ExplainBG, colframe=ExplainText!70, colbacktitle=ExplainText,
+  title={Передумови #1}}
+
+\newtcolorbox{planbox}[1][]{coursebox,
+  colback=MicroBG, colframe=MicroText, colbacktitle=MicroText,
+  title={План дій #1}}
+
+\newtcolorbox{journalbox}[1][]{coursebox,
+  colback=DeepBG, colframe=DeepText!70, colbacktitle=DeepText,
+  title={Журнал #1}}
+
+\newtcolorbox{phdbox}[1][]{coursebox,
+  colback=DefenseBG, colframe=DefenseText, colbacktitle=DefenseText,
+  title={PhD-зв'язок #1}}
+
+\newtcolorbox{weakbox}[1][]{coursebox,
+  colback=DefenseBG, colframe=DefenseText, colbacktitle=DefenseText,
+  title={Слабкі місця #1}}
+
+\newtcolorbox{mindmapbox}[1][]{coursebox,
+  colback=TeachBG, colframe=TeachText, colbacktitle=TeachText,
+  title={Карта знань #1}}
+
+% Aha-moment: a pull-quote, NOT a box. Big italic, gold left bar.
+\newtcolorbox{ahabox}[1][]{
+  enhanced,
+  breakable,
+  colback=AhaBG,
+  colframe=AhaBG,
+  frame hidden,
+  borderline west={4pt}{0pt}{AhaText},
+  arc=0pt,
+  left=14pt, right=14pt, top=10pt, bottom=10pt,
+  fontupper=\itshape\large\color{AhaText},
+}
+
+% TL;DR: distinctive prominent callout, NOT inside any section box.
+% Centered concept; soft warm-cream BG with stronger border-left in a deep teal.
+\definecolor{TldrBG}{HTML}{EFF1E8}
+\definecolor{TldrText}{HTML}{2C5F7F}
+\newtcolorbox{tldrbox}[1][]{
+  enhanced,
+  breakable,
+  colback=TldrBG,
+  colframe=TldrText,
+  boxrule=0pt,
+  leftrule=6pt,
+  arc=0pt,
+  left=18pt, right=18pt, top=12pt, bottom=12pt,
+  before skip=12pt, after skip=12pt,
+  fontupper=\large\color{TextColor},
+  overlay={%
+    \node[anchor=north west, font=\sffamily\bfseries\footnotesize, color=TldrText]
+      at ([xshift=8pt, yshift=-4pt]frame.north west) {TL;DR};
+  },
+  top=22pt,
+}
+
+% --- Section title styling ------------------------------------------
+\usepackage{titlesec}
+\usepackage{fontspec}
+% sectsty is not always available; use titlesec directly.
+
+% Document title (\maketitle replacement): we override via custom title page
+% built from pandoc variables. The default pandoc title is suppressed.
+
+% H1 (\section in pandoc): big sans-serif, phase-color underline bar.
+\titleformat{\section}
+  {\sffamily\Large\bfseries\color{TextColor}}
+  {}{0pt}
+  {}
+  [\vspace{-4pt}{\color{PhaseColor}\rule{\linewidth}{1.5pt}}]
+\titlespacing{\section}{0pt}{14pt}{6pt}
+
+% H2 (\subsection): smaller sans-serif (no rule — tcolorboxes carry weight).
+% In our pipeline the Lua filter strips H2 emojis and wraps content in
+% a tcolorbox, so the H2 text itself typically does NOT appear (the
+% colorbox title carries that info). But some H2s without emoji prefixes
+% still appear normally.
+\titleformat{\subsection}
+  {\sffamily\large\bfseries\color{TextColor}}
+  {}{0pt}{}
+\titlespacing{\subsection}{0pt}{12pt}{4pt}
+
+\titleformat{\subsubsection}
+  {\sffamily\normalsize\bfseries\color{TextColor}}
+  {}{0pt}{}
+\titlespacing{\subsubsection}{0pt}{10pt}{2pt}
+
+% --- Fancy header & footer ------------------------------------------
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Top: phase color stripe (3pt thick) drawn full-width
+\fancyhead[L]{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[PhaseColor] (current page.north west) rectangle ([yshift=-4mm, xshift=0pt]current page.north east);
+  \end{tikzpicture}%
+}
+% Outer side header text
+\fancyhead[RO,LE]{\sffamily\small\color{SubtleGray}День \DayNum{} · \DayTopic{}}
+
+% Footer: page number outer, course name centered
+\fancyfoot[RO,LE]{\sffamily\small\color{SubtleGray}\thepage}
+\fancyfoot[C]{\sffamily\footnotesize\color{SubtleGray}Курс активного навчання}
+
+\fancypagestyle{plain}{%
+  \fancyhf{}
+  \fancyhead[L]{%
+    \begin{tikzpicture}[remember picture, overlay]
+      \fill[PhaseColor] (current page.north west) rectangle ([yshift=-4mm, xshift=0pt]current page.north east);
+    \end{tikzpicture}%
+  }
+  \fancyfoot[RO,LE]{\sffamily\small\color{SubtleGray}\thepage}
+  \fancyfoot[C]{\sffamily\footnotesize\color{SubtleGray}Курс активного навчання}
+  \renewcommand{\headrulewidth}{0pt}
+}
+
+\usepackage{tikz}
+
+% --- Metadata placeholders ------------------------------------------
+% These are populated by pandoc variables; provide defaults.
+\providecommand{\DayNum}{}
+\providecommand{\DayTopic}{}
+\providecommand{\DayType}{ТЕОРІЯ}
+\providecommand{\DayTime}{90 хв}
+\providecommand{\PhaseNum}{1}
+\providecommand{\PhaseName}{Foundations}
+
+% --- Title page command ---------------------------------------------
+% Used as a replacement for pandoc's \maketitle.
+\makeatletter
+\newcommand{\maketitlepage}{%
+  \begin{titlepage}
+    \thispagestyle{empty}
+    \noindent
+    \begin{tikzpicture}[remember picture, overlay]
+      \fill[PhaseColor] (current page.north west) rectangle ([yshift=-1.4cm]current page.north east);
+      \fill[PhaseColor] (current page.south west) rectangle ([yshift=1.4cm]current page.south east);
+    \end{tikzpicture}%
+    \vspace*{4cm}
+    \noindent{\sffamily\small\color{SubtleGray}%
+      ФАЗА \PhaseNum{} \,\textbullet{}\, ДЕНЬ \DayNum{} \,\textbullet{}\, \DayType{} \,\textbullet{}\, \DayTime{}\par}
+    \vspace{1.4cm}
+    \noindent{\sffamily\Huge\bfseries\color{TextColor}\@title\par}
+    \vfill
+    % Phase-specific footer label
+    \noindent{\sffamily\footnotesize\color{SubtleGray}%
+      \PhaseName{} \,\textbullet{}\, Курс активного навчання\par}
+  \end{titlepage}
+  \clearpage
+  \setcounter{page}{1}
+}
+
+% Replace pandoc's \maketitle
+\let\origmaketitle\maketitle
+\renewcommand{\maketitle}{\maketitlepage}
+\makeatother
+
+% --- TOC styling ----------------------------------------------------
+% tocloft not available in this TeX install; keep TOC styling minimal.
+% (Pandoc emits a standard \tableofcontents which already looks clean.)
+
+% --- Misc ------------------------------------------------------------
+% Suppress paragraph indent (modern Markdown style)
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+
+% Tables: subtle row coloring for flashcards
+\rowcolors{2}{FlashAlt}{FlashBG}
+
+% Microtype is loaded by pandoc when colorlinks etc. requested.
+
+% --- End of pdf_design.tex ------------------------------------------
