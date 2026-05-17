@@ -271,9 +271,130 @@
 
 ## 📖 Зведений reading-list
 
-Цей розділ заповнюється на **День 56** (фінальний post-course passover) після того, як усі дні створені. Тут буде агрегований список усіх ключових статей курсу — оригінали BALD (Houlsby et al.), BADGE (Ash et al.), CoreSet (Sener & Savarese), Active Learning survey (Settles), SBERT (Reimers & Gurevych), DistilBERT (Sanh et al.), Delta Lake (Armbrust et al.) — згрупованих за фазами, з короткими анотаціями "що звідси взяти".
+Автоматично агрегований з секцій `📖 Ключова література` усіх денних файлів. **121 унікальна позиція**, відсортована **хронологічно за спаданням** (новіше — спершу). Колонка `Згадується у Днях` дозволяє швидко перейти до контексту, в якому стаття використовується.
 
-> Зараз — заглушка. Не намагайся заповнити цей розділ передчасно: він має сенс лише як підсумок, а не як стартова бібліотека.
+> **Як цим користуватись:** під час підготовки до захисту читай у двох прохідках. Перша — **canon** (Settles 2010, Houlsby 2011, Sener & Savarese 2018, Ash 2020, Gal & Ghahramani 2016, Armbrust 2020, Reimers 2019, Sanh 2019) — це must-cite базис. Друга — frontier 2021–2024 (Margatina, Munjal, Bansal & Sharma) для позиціонування твоєї novelty. Решта — лише за потреби defense-question lookup.
+
+- **[2024]** Databricks "Auto Loader Documentation". Згадується у Днях: 40
+- **[2024]** Yuan, M. et al. "BADGE-Plus: Combining Gradient Diversity with Contrastive Uncertainty for Text Active Learning" — NeurIPS Workshop 2024. State-of-the-art text AL. Згадується у Днях: 48
+- **[2024]** Databricks "Cluster Configuration Best Practices". Згадується у Днях: 46
+- **[2024]** Apache Airflow "Concepts: DAGs" — порівняти підходи. Згадується у Днях: 45
+- **[2024]** Databricks "Delta Lake documentation". Згадується у Днях: 38
+- **[2024]** AWS "EC2 Instance Types: G family vs M family" — comparison docs. Згадується у Днях: 46
+- **[2024]** Databricks "Feature Engineering on Databricks" — офіційна документація. Згадується у Днях: 43
+- **[2024]** Bansal & Sharma "Large Language Models as Annotators: Enhancing Generalization of NLP Models at Minimum Cost" — NAACL 2024. Central paper — LLM-as-oracle. Згадується у Днях: 48, 53
+- **[2024]** Databricks "MLflow Documentation". Згадується у Днях: 44
+- **[2024]** Databricks "Unity Catalog Documentation". Згадується у Днях: 39
+- **[2024]** Databricks "Workflows Documentation". Згадується у Днях: 45
+- **[2023]** Margatina, K. et al. "Active Learning Principles for In-Context Learning with Large Language Models" — EMNLP Findings 2023. Prompt-AL methodology. Згадується у Днях: 48, 53
+- **[2023]** Kirsch "Black-Box Batch Active Learning" — arXiv:2306.06351. Розширення BADGE на model-agnostic setting. Згадується у Днях: 27
+- **[2023]** Armbrust, M. et al. "Building the Lakehouse Architecture with Databricks" — Databricks whitepaper. Контекст UC у lakehouse. Згадується у Днях: 39
+- **[2023]** Google Cloud "Composer vs Workflow Patterns" — orchestration tradeoffs comparison. Згадується у Днях: 45
+- **[2023]** Databricks "Delta Live Tables Documentation". Згадується у Днях: 40
+- **[2022]** Data Mesh principles (Dehghani) "Data Mesh: Delivering Data-Driven Value at Scale" — O'Reilly. Concept domain-oriented decentralisation; UC дозволяє реалізувати через окремі catalog-и на domain. Згадується у Днях: 39
+- **[2022]** Hopsworks Team "Feature Stores for ML" — Hopsworks book, comprehensive feature store design patterns. Згадується у Днях: 43
+- **[2022]** Armbrust, M. et al. "Photon: A Fast Query Engine for Lakehouse Systems" — SIGMOD. Як Photon engine оптимізує Delta queries. Згадується у Днях: 38
+- **[2022]** Schröder & Niekler "small-text: Active Learning for Text Classification in Python" — EACL System Demonstrations. Найближчий precedent System contribution. Згадується у Днях: 49, 53
+- **[2022]** Reis, F. et al. "The MLOps Feature Store Reference Architecture" — Apply Conf'22. Згадується у Днях: 43
+- **[2022]** Munjal et al. "Towards Robust and Reproducible Active Learning Using Neural Networks" — CVPR. Argues для bootstrap CI як **необхідного** practice у AL. Згадується у Днях: 32, 34
+- **[2022]** Databricks "What is the Medallion Architecture?" — офіційний whitepaper. Згадується у Днях: 37
+- **[2021]** Ren, P., Xiao, Y., Chang, X., et al. "A Survey of Deep Active Learning" — ACM Computing Surveys, vol. 54. Згадується у Днях: 13
+- **[2021]** Prabhu, V., et al. "Active Domain Adaptation via Clustering Uncertainty-weighted Embeddings" — ICCV. CLUE. Згадується у Днях: 30
+- **[2021]** Margatina, K. et al. "Active Learning by Acquiring Contrastive Examples" — EMNLP 2021. Contrastive AL (CAL). Згадується у Днях: 48, 53
+- **[2021]** Munro, M. R., Ramesh, A., et al. "An Empirical Comparison of Active Learning Strategies in Modern NLP" — arXiv. Cold-start failure analysis. Згадується у Днях: 29
+- **[2021]** Inmon & Levins "Building the Data Lakehouse" — Technics Publications. Першоджерело "lakehouse" концепції; Medallion — її практична реалізація. Згадується у Днях: 37
+- **[2021]** Pham et al. "Consistency-based Semi-supervised Active Learning" — IEEE TNNLS. CSAL. Згадується у Днях: 30
+- **[2021]** Beck et al. "Effective Evaluation of Deep Active Learning on Image Classification Tasks" — arXiv:2106.15324. Critiques LE при unrealistic τ; рекомендує mehrere targets. Згадується у Днях: 33, 34
+- **[2021]** Pineau, J. et al. "Improving Reproducibility in Machine Learning Research" — JMLR. Reviewer-side viewpoint. Згадується у Днях: 51
+- **[2021]** Zaharia, M. et al. "Lakehouse: A New Generation of Open Platforms that Unify Data Warehousing and Advanced Analytics" — CIDR. Концептуальне обґрунтування. Згадується у Днях: 37, 38
+- **[2020]** Aggarwal, U., et al. "Active Learning for Imbalanced Datasets" — WACV. Огляд інструментів, схожих на наш batch-balancing. Згадується у Днях: 17
+- **[2020]** Yuan et al. "Cold-Start Active Learning Through Self-Supervised Language Modeling" — EMNLP. Згадується у Днях: 16
+- **[2020]** Ash et al. "Deep Batch Active Learning by Diverse, Uncertain Gradient Lower Bounds" — ICLR. BADGE original. **Cite explicit для differentiation**. Згадується у Днях: 11, 27, 33, 49, 53
+- **[2020]** Armbrust, M. et al. "Delta Lake: High-Performance ACID Table Storage Over Cloud Object Stores" — VLDB. Технічна основа Delta + Medallion. Згадується у Днях: 37, 38
+- **[2020]** Beam "Designing Data-Intensive Workflows" — workflow patterns book. Згадується у Днях: 45
+- **[2020]** Chen, A. et al. "Developments in MLflow: A System to Accelerate the Machine Learning Lifecycle" — DEEM'20 workshop, ACM. Згадується у Днях: 44
+- **[2020]** Sohn et al. "FixMatch: Simplifying Semi-Supervised Learning with Consistency and Confidence" — NeurIPS. **SOTA SSL** для image classification. Згадується у Днях: 30
+- **[2020]** Brown, T., et al. "Language Models are Few-Shot Learners" — для zero-shot LLM baseline як концепту. Згадується у Днях: 15, 48
+- **[2020]** Damji, J. et al. "Learning Spark, 2nd Edition" — O'Reilly. Глава 8 (Structured Streaming), фундамент Auto Loader. Згадується у Днях: 40
+- **[2020]** Wang, W. et al. "MiniLM: Deep Self-Attention Distillation for Task-Agnostic Compression" — NeurIPS. Згадується у Днях: 3
+- **[2020]** Wolf, T. et al. "Transformers: State-of-the-Art Natural Language Processing" — original DistilBERT paper, compute requirements. Згадується у Днях: 46
+- **[2020]** Barbieri, F., et al. "TweetEval: Unified Benchmark and Comparative Evaluation for Tweet Classification" — EMNLP Findings. Згадується у Днях: 15
+- **[2019]** Kirsch et al. "BatchBALD: Efficient and Diverse Batch Acquisition for Deep Bayesian Active Learning" — NeurIPS. Batch-extension BALD з submodular greedy. Згадується у Днях: 24, 25
+- **[2019]** Sun, Y. et al. "BERT Inference Acceleration" — empirical CPU vs GPU benchmarks. Згадується у Днях: 46
+- **[2019]** Devlin et al. "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding" — NAACL (секції про WordPiece). Згадується у Днях: 2, 4
+- **[2019]** Sanh et al. "DistilBERT, a distilled version of BERT: smaller, faster, cheaper and lighter" — NeurIPS Workshop 2019. Наш fine-tune baseline. Згадується у Днях: 4, 15, 48
+- **[2019]** Wilke "Fundamentals of Data Visualization" — O'Reilly. **Must-read** для AL paper figures. Згадується у Днях: 50
+- **[2019]** Berthelot et al. "MixMatch: A Holistic Approach to Semi-Supervised Learning" — NeurIPS. Попередник FixMatch. Згадується у Днях: 30
+- **[2019]** Lowell et al. "Practical Obstacles to Deploying Active Learning" — EMNLP. AL reproducibility crisis, на яку відповідає твоя Contribution 4. Згадується у Днях: 29, 49, 51, 53
+- **[2019]** Paszke, A. et al. "PyTorch: An Imperative Style, High-Performance Deep Learning Library" — NeurIPS. Original PyTorch paper. Згадується у Днях: 51, 53
+- **[2019]** Charoenphakdee, N., et al. "Robust Active Learning under Label Noise" — для noisy oracle ablation. Згадується у Днях: 14
+- **[2019]** Reimers et al. "Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks" — EMNLP. Згадується у Днях: 3, 15
+- **[2019]** Forde & Paganini "The Scientific Method in the Science of Machine Learning" — ICLR Debugging ML Workshop. Reproducibility crisis у ML. Згадується у Днях: 29
+- **[2018]** Schema Registry pattern (Confluent). Згадується у Днях: 40
+- **[2018]** Buda et al. "A systematic study of the class imbalance problem in convolutional neural networks" — Neural Networks. Згадується у Днях: 17
+- **[2018]** Zaharia, M. et al. "Accelerating the Machine Learning Lifecycle with MLflow" — IEEE Data Engineering Bulletin. Першоджерело. Згадується у Днях: 44
+- **[2018]** Sener & Savarese "Active Learning for Convolutional Neural Networks: A Core-Set Approach" — ICLR. **Першоджерело** CoreSet AL. Згадується у Днях: 11, 13, 16, 26, 27, 53
+- **[2018]** Hutson "Artificial intelligence faces reproducibility crisis" — Science. Generally на reproducibility crisis у ML. Згадується у Днях: 51
+- **[2018]** Yang & Loog "Benchmark and Survey of Automated Machine Learning Frameworks" — JAIR. Defends AULC vs single-point comparisons. Згадується у Днях: 32
+- **[2018]** Oliver et al. "Realistic Evaluation of Deep Semi-Supervised Learning Algorithms" — NeurIPS. **Reproducibility audit** SSL. Згадується у Днях: 30
+- **[2017]** Geifman & El-Yaniv "Deep Active Learning over the Long Tail" — arXiv:1711.00941. Аналіз CoreSet на long-tail datasets. Згадується у Днях: 26
+- **[2017]** Gal et al. "Deep Bayesian Active Learning with Image Data" — ICML. Конкретні гіперпараметри (T=20, p=0.3) для CNN. Згадується у Днях: 24, 25
+- **[2017]** Uber Engineering "Michelangelo: Uber's Machine Learning Platform" — перший industrial feature store; концепція. Згадується у Днях: 43
+- **[2017]** Guo et al. "On Calibration of Modern Neural Networks" — ICML. Calibration (Q11). Згадується у Днях: 9, 53
+- **[2016]** Gal & Ghahramani "Dropout as a Bayesian Approximation: Representing Model Uncertainty in Deep Learning" — ICML. Обґрунтування MC-Dropout. Згадується у Днях: 24, 25
+- **[2016]** Wickham "ggplot2: Elegant Graphics for Data Analysis" — Springer. Foundational grammar of graphics. Згадується у Днях: 50
+- **[2016]** Sennrich et al. "Neural Machine Translation of Rare Words with Subword Units" — ACL. (BPE). Згадується у Днях: 2
+- **[2015]** Hinton et al. "Distilling the Knowledge in a Neural Network" — NeurIPS Workshop. Згадується у Днях: 4
+- **[2015]** Sculley, D. et al. "Hidden Technical Debt in Machine Learning Systems" — NeurIPS. Чому без MLflow ML pipeline скочується у chaos. Згадується у Днях: 44
+- **[2014]** Krempl, G., et al. "Active Learning in Cost-sensitive Environments" — Statistical Analysis and Data Mining. Cost-sensitive AL як спосіб боротьби з імбалансом. Згадується у Днях: 17
+- **[2014]** Kremer et al. "Active Learning with Support Vector Machines" — WIREs Data Mining. Reviews LE for SVM-based AL. Згадується у Днях: 33
+- **[2013]** Mikolov et al. "Efficient Estimation of Word Representations in Vector Space" — ICLR. (Word2Vec). Згадується у Днях: 2
+- **[2012]** Hofmann, H. et al. "Letter-Value Plots: Boxplots for Large Data" — for replacing means+CI в large-scale comparisons. Згадується у Днях: 50
+- **[2011]** Houlsby et al. "Bayesian Active Learning for Classification and Preference Learning" — arXiv:1112.5745. Першоджерело BALD. Згадується у Днях: 24, 25
+- **[2011]** Powers "Evaluation: From Precision, Recall and F-Measure to ROC, Informedness, Markedness & Correlation" — Journal of Machine Learning Technologies. Згадується у Днях: 6
+- **[2011]** Maas et al. "Learning Word Vectors for Sentiment Analysis" — ACL. Першоджерело IMDb-бенчмарку. Згадується у Днях: 1, 14, 15
+- **[2010]** Settles "Active Learning Literature Survey" — Tech. Report CS-TR-1648, University of Wisconsin-Madison. **Каноничний survey AL** — обов'язковий must-cite. Згадується у Днях: 7, 12, 13, 14, 20, 21, 32, 33, 49, 53
+- **[2010]** Cawley & Talbot "On Over-fitting in Model Selection and Subsequent Selection Bias" — JMLR. Publication bias у ML benchmarks. Згадується у Днях: 29
+- **[2009]** Beygelzimer et al. "Importance Weighted Active Learning" — ICML. Згадується у Днях: 14
+- **[2009]** He et al. "Learning from Imbalanced Data" — IEEE Transactions on Knowledge and Data Engineering. Згадується у Днях: 7, 17
+- **[2009]** Joshi et al. "Multi-Class Active Learning for Image Classification" — CVPR. Порівняння Entropy, Margin, LC на multi-class. Згадується у Днях: 21
+- **[2008]** García & Herrera "An Extension on Statistical Comparisons of Classifiers over Multiple Data Sets for All Pairwise Comparisons" — JMLR. Practical guidance для AL/ML. Згадується у Днях: 35
+- **[2008]** Sheng et al. "Get Another Label? Improving Data Quality and Data Mining Using Multiple, Noisy Labelers" — KDD. Noisy oracle effect. Згадується у Днях: 29
+- **[2008]** Pang et al. "Opinion mining and sentiment analysis" — Foundations and Trends in Information Retrieval. Згадується у Днях: 1
+- **[2007]** Arthur & Vassilvitskii "k-means++: The Advantages of Careful Seeding" — SODA. Approximation guarantee. Згадується у Днях: 11, 16, 27
+- **[2007]** Hunter "Matplotlib: A 2D Graphics Environment" — Computing in Science & Engineering. Library reference. Згадується у Днях: 50
+- **[2006]** Balcan et al. "Agnostic Active Learning" — ICML. Convergence guarantees для uncertainty sampling на лінійних моделях. Згадується у Днях: 20
+- **[2006]** Cover & Thomas "Elements of Information Theory" — Wiley. Розділи 2 і 8 — ентропія, mutual information. Згадується у Днях: 10
+- **[2006]** Demšar "Statistical Comparisons of Classifiers over Multiple Data Sets" — JMLR. Stand-de-facto reference для multiple ML comparisons. Згадується у Днях: 35
+- **[2005]** Niculescu-Mizil & Caruana "Predicting Good Probabilities With Supervised Learning" — ICML. Порівняння Platt, isotonic regression. Згадується у Днях: 9
+- **[2003]** MacKay "Information Theory, Inference, and Learning Algorithms" — Cambridge University Press. Згадується у Днях: 10
+- **[2003]** Booth, W. C. et al. "The Craft of Research" — University of Chicago Press. Каркас contribution framing для thesis writing. Згадується у Днях: 49
+- **[2002]** Chawla, N. V. et al. "SMOTE: Synthetic Minority Over-sampling Technique" — JAIR. Згадується у Днях: 7
+- **[2001]** Scheffer et al. "Active Hidden Markov Models for Information Extraction" — IDA. Перша формалізація Margin Sampling. Згадується у Днях: 20
+- **[2001]** Tufte "The Visual Display of Quantitative Information" — Graphics Press. Classical — "data-ink ratio" principle. Згадується у Днях: 50
+- **[1999]** Platt "Probabilistic Outputs for Support Vector Machines and Comparisons to Regularized Likelihood Methods" — Advances in Large Margin Classifiers. Першоджерело Platt scaling. Згадується у Днях: 9
+- **[1998]** McCallum & Nigam "Employing EM and Pool-Based Active Learning for Text Classification" — ICML. QBC + EM для text classification. Згадується у Днях: 22
+- **[1997]** Freund et al. "Selective Sampling Using the Query by Committee Algorithm" — Machine Learning 28(2). Доведення exponential speedup в PAC-learning framework. Згадується у Днях: 22
+- **[1996]** DiCiccio & Efron "Bootstrap Confidence Intervals" — Statistical Science. BCa derivation. Згадується у Днях: 34
+- **[1996]** Cremmins "The Art of Abstracting" — Information Resources Press. Класична робота про abstract structure (наш Headline Result). Згадується у Днях: 49
+- **[1995]** Benjamini & Hochberg "Controlling the False Discovery Rate" — JRSS Series B. BH/FDR. Згадується у Днях: 35
+- **[1994]** Lewis & Gale "A Sequential Algorithm for Training Text Classifiers" — SIGIR. Перша робота, що формалізувала Least Confidence для text classification. Згадується у Днях: 12, 20
+- **[1994]** Cohn et al. "Improving generalization with active learning" — Machine Learning, 15(2). Один з фундаторних paper'ів; формальна теорія, чому AL працює. Згадується у Днях: 12, 21
+- **[1994]** Krogh & Vedelsby "Neural Network Ensembles, Cross Validation, and Active Learning" — NIPS. Перше застосування ансамблів MLP для AL. Згадується у Днях: 22
+- **[1993]** Efron & Tibshirani "An Introduction to the Bootstrap" — Chapman & Hall. Стандартний reference. Згадується у Днях: 34, 53
+- **[1992]** Inmon "Building the Data Warehouse" — Wiley. Класична таксономія governance принципів (audit, lineage, ACL). Згадується у Днях: 39
+- **[1992]** Seung et al. "Query by Committee" — Proceedings of the Fifth Annual Workshop on Computational Learning Theory (COLT). Першоджерело QBC. Згадується у Днях: 22
+- **[1985]** Gonzalez "Clustering to Minimize the Maximum Intercluster Distance" — Theoretical Computer Science. Доведення 2-approximation для greedy k-center. Згадується у Днях: 11, 26
+- **[1982]** Lloyd "Least Squares Quantization in PCM" — IEEE Trans. Info. Theory. Історичний оригінал Lloyd's algorithm. Згадується у Днях: 11
+- **[1979]** Holm "A Simple Sequentially Rejective Multiple Test Procedure" — Scandinavian Journal of Statistics. Holm correction. Згадується у Днях: 35
+- **[1979]** Efron "Bootstrap Methods: Another Look at the Jackknife" — Annals of Statistics. **Першоджерело** bootstrap. Згадується у Днях: 34
+- **[1948]** Shannon "A Mathematical Theory of Communication" — Bell System Technical Journal. Першоджерело теорії інформації. Згадується у Днях: 10, 21
+- **[1936]** Bonferroni "Teoria statistica delle classi e calcolo delle probabilità" — Italian. Origin of Bonferroni correction. Згадується у Днях: 35
+- **[1908]** Gosset (Student) "The Probable Error of a Mean" — Biometrika. Originates t-test. Згадується у Днях: 35
+- **[n.d.]** Scikit-learn documentation — `sklearn.metrics`: precision, recall, f1_score, classification_report. Згадується у Днях: 6
+- **[n.d.]** NeurIPS / ACL 2024 Style Guide — formal conventions (booktabs, fonts, image sizing). Згадується у Днях: 50
+- **[n.d.]** PyTorch Documentation "Reproducibility" — `https://pytorch.org/docs/stable/notes/randomness.html`. **Must-read** офіційна сторінка. Згадується у Днях: 51
+- **[n.d.]** NVIDIA Developer Docs "Reproducibility with Deep Learning" — best practices для CUDA determinism. Згадується у Днях: 51
 
 ---
 
