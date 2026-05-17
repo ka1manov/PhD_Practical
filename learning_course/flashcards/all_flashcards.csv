@@ -1,0 +1,873 @@
+day,topic,question,answer,difficulty
+1,intro_sentiment_imdb,Що таке sentiment classification?,Задача класифікувати текст за настроєм (negative/neutral/positive) — стандартна NLP-задача.,medium
+1,intro_sentiment_imdb,Розмір Stanford IMDB?,"50 000 рецензій (25K train + 25K test), binary.",medium
+1,intro_sentiment_imdb,Чому Stanford IMDB не 3-class?,"Автори навмисно виключили рейтинги 5-6 (""polarized"" датасет).",medium
+1,intro_sentiment_imdb,Mapping rating → клас (3-class)?,1-4 → negative; 5-6 → neutral; 7-10 → positive.,medium
+1,intro_sentiment_imdb,Який % датасету під test set?,"20%, фіксований одразу, не входить в AL loop.",medium
+1,intro_sentiment_imdb,Чому IMDb а не Twitter?,"Канонічний бенчмарк з 2011 (Maas et al.), є усталений baseline і порівнювані статті.",medium
+1,intro_sentiment_imdb,Середня довжина IMDb-рецензії?,"~300 слів — це довгий текст для NLP, впливає на `max_seq_length`.",medium
+1,intro_sentiment_imdb,Типовий дисбаланс IMDb 3-class?,"~65% positive, ~25% negative, ~10% neutral.",medium
+1,intro_sentiment_imdb,"Що таке ""симульований оракул""?",Використання rating як ground truth → запит лейблу програмно без людини.,medium
+1,intro_sentiment_imdb,Файл-завантажувач IMDb у weak-al?,"`weak-al/src/weak_al/data/loaders.py`, функція `load_imdb()`.",medium
+2,tokens_word_embeddings,Три типи токенізації?,"Word-level, character-level, subword (BPE/WordPiece/SentencePiece).",medium
+2,tokens_word_embeddings,Що означає `##` у BERT-токенах?,Продовження попереднього токена (WordPiece-конвенція).,medium
+2,tokens_word_embeddings,Що таке OOV?,"Out-of-vocabulary — слова, яких немає у словнику; subword-токенізація їх усуває.",medium
+2,tokens_word_embeddings,Розмірність ембедінгу BERT-base?,768.,medium
+2,tokens_word_embeddings,Розмірність ембедінгу MiniLM?,384.,medium
+2,tokens_word_embeddings,Типовий розмір vocabulary transformer-моделі?,30K-50K токенів.,medium
+2,tokens_word_embeddings,Спеціальні токени BERT?,"`[CLS]`, `[SEP]`, `[PAD]`, `[UNK]`, `[MASK]`.",medium
+2,tokens_word_embeddings,Static vs contextual ембедінги?,Static (Word2Vec): один вектор на слово. Contextual (BERT): вектор залежить від контексту.,medium
+2,tokens_word_embeddings,Як алгоритм WordPiece будує словник?,"Ітеративно об'єднує найчастіші пари токенів, починаючи з символів.",medium
+2,tokens_word_embeddings,Що робить `truncation=True` при `max_length=256`?,"Обрізає послідовність до перших 256 токенів, решта — викинута.",medium
+3,sbert_sentence_embeddings,Що таке sentence embedding?,"Вектор фіксованої розмірності, що представляє ціле речення/абзац у семантичному просторі.",medium
+3,sbert_sentence_embeddings,Розмірність ембедінгу `all-MiniLM-L6-v2`?,384.,medium
+3,sbert_sentence_embeddings,Як SBERT тренується?,Siamese-network на парах речень із міткою схожості (NLI / STS).,medium
+3,sbert_sentence_embeddings,Чому не `[CLS]`-токен?,Без fine-tuning він не оптимізований під семантичну схожість.,medium
+3,sbert_sentence_embeddings,Що таке cosine similarity?,"`cos(u, v) = (u·v) / (‖u‖·‖v‖)` — метрика близькості векторів у [−1, 1].",medium
+3,sbert_sentence_embeddings,Чому MiniLM а не повний BERT для AL?,"Швидкість + менша пам'ять, якість лише на 1-2% нижча.",medium
+3,sbert_sentence_embeddings,Що означає frozen SBERT?,Ваги SBERT не оновлюються; згори тренується тільки легкий класифікатор (MLP).,medium
+3,sbert_sentence_embeddings,Де кешуються ембедінги в `weak-al/`?,`data/cache/{dataset}_{split}.npy` (numpy save).,medium
+3,sbert_sentence_embeddings,Параметр `batch_size` у `encode()` — навіщо?,Більший batch → краща утилізація GPU/MPS → швидше обчислення.,medium
+3,sbert_sentence_embeddings,Чому AL-стратегії потребують sentence embeddings?,"Diversity-методи (BADGE, CoreSet) міряють відстань у embedding-просторі — без нього неможливі.",medium
+4,distilbert_finetuning,Скільки параметрів у DistilBERT?,~66M (BERT-base має 110M).,medium
+4,distilbert_finetuning,Скільки encoder-шарів у DistilBERT?,6 (BERT-base — 12).,medium
+4,distilbert_finetuning,Стандартна LR для BERT fine-tuning?,"`2e-5` (Devlin et al., 2019).",medium
+4,distilbert_finetuning,Стандартна кількість epoch'ів?,3 (5 для малих labeled pool'ів).,medium
+4,distilbert_finetuning,Що таке distillation loss?,`α·CE + β·KL(teacher‖student) + γ·cos_sim(hidden)`.,medium
+4,distilbert_finetuning,Що таке catastrophic forgetting?,Втрата pretrained-знань через надто агресивне fine-tuning (велика LR).,medium
+4,distilbert_finetuning,Формула class weights для дисбалансу?,`weight_c = 1 / (num_classes × freq_c)`.,medium
+4,distilbert_finetuning,`max_seq_length` для IMDb DistilBERT?,256 — баланс якості і швидкості.,medium
+4,distilbert_finetuning,Чому `fp16=True`?,Mixed precision — 2× швидкість на T4/A10 GPU.,medium
+4,distilbert_finetuning,Чому в `weak-al/` frozen SBERT?,"Для AL-loop потрібні швидкі ітерації; ембедінги рахуються 1 раз, MLP — дешевий.",medium
+4,distilbert_finetuning,Чому в `databricks-final/` fine-tuned DistilBERT?,Виробничий-сценарій з фіксованим датасетом — приоритет на якість.,medium
+6,metrics_basics,Що таке confusion matrix?,"Таблиця, що рахує приклади за парами (true_class, predicted_class).",medium
+6,metrics_basics,Формула precision?,`TP / (TP + FP)` — частка правильних серед передбачень класу.,medium
+6,metrics_basics,Формула recall?,`TP / (TP + FN)` — частка знайдених серед справжніх прикладів класу.,medium
+6,metrics_basics,Формула F1?,`2 · P · R / (P + R)` — гармонічне середнє precision і recall.,medium
+6,metrics_basics,Чому F1 — гармонічне середнє?,"Воно ""штрафує"" за низьке значення будь-якого з двох (на відміну від арифметичного).",medium
+6,metrics_basics,Що таке TP?,True Positive — правильно передбачений `positive`.,medium
+6,metrics_basics,Що таке FN?,"False Negative — передбачено `negative`, насправді `positive`.",medium
+6,metrics_basics,Чому accuracy замало при дисбалансі?,"Domінуючий клас ""піднімає"" accuracy при random predictor'і.",medium
+6,metrics_basics,Яка primary-метрика в `weak-al/`?,`f1_macro` (см. `metrics.py:evaluate()`).,medium
+6,metrics_basics,3 типи агрегації F1 для multiclass?,"macro (середнє per-class), micro (за всіма TP/FP/FN), weighted (за частотою класу).",medium
+7,f1_macro_class_imbalance,Формула F1-macro?,`(1/C) · Σ_c F1_c` — un-weighted середнє по класах.,medium
+7,f1_macro_class_imbalance,Формула F1-weighted?,`Σ_c (n_c / N) · F1_c` — зважене за частотою.,medium
+7,f1_macro_class_imbalance,Чим F1-micro дорівнює для multiclass без overlap?,Accuracy.,medium
+7,f1_macro_class_imbalance,Що таке stratified split?,"Розбиття, що зберігає пропорції класів у train/test.",medium
+7,f1_macro_class_imbalance,Параметр sklearn для stratified split?,`stratify=y` у `train_test_split()`.,medium
+7,f1_macro_class_imbalance,Формула class weights для loss?,`weight_c = 1 / (num_classes · freq_c)`.,medium
+7,f1_macro_class_imbalance,Що таке SMOTE?,Синтетичне oversample minority через інтерполяцію між сусідами в feature-просторі.,medium
+7,f1_macro_class_imbalance,Primary-метрика нашого PhD?,F1-macro.,medium
+7,f1_macro_class_imbalance,Чому НЕ weighted F1 як primary?,Він ховає погану роботу на minority-класі через малу вагу.,medium
+7,f1_macro_class_imbalance,`classification_report` — що показує?,Per-class P/R/F1 + macro/weighted averages + accuracy в одному звіті.,medium
+7,f1_macro_class_imbalance,Чи можна одночасно class_weights + SMOTE?,Зазвичай ні — подвійна корекція псує generalization.,medium
+8,review_foundations,Що таке sentiment classification?,Задача класифікувати текст за настроєм (negative/neutral/positive).,medium
+8,review_foundations,Розмір Stanford IMDB?,"50 000 рецензій (25K train + 25K test), binary.",medium
+8,review_foundations,Чому Stanford IMDB не 3-class?,"Автори навмисно виключили рейтинги 5-6 (""polarized"" датасет).",medium
+8,review_foundations,Mapping rating → клас (3-class)?,1-4 → negative; 5-6 → neutral; 7-10 → positive.,medium
+8,review_foundations,Який % датасету під test set?,"20%, фіксований одразу, не входить в AL loop.",medium
+8,review_foundations,Чому IMDb а не Twitter?,"Канонічний бенчмарк з 2011 (Maas et al.), порівнювані статті.",medium
+8,review_foundations,Середня довжина IMDb-рецензії?,~300 слів — впливає на `max_seq_length`.,medium
+8,review_foundations,Типовий дисбаланс IMDb 3-class?,"~65% positive, ~25% negative, ~10% neutral.",medium
+8,review_foundations,Що таке симульований оракул?,Rating як ground truth → запит лейблу програмно без людини.,medium
+8,review_foundations,Файл-завантажувач IMDb у weak-al?,"`weak-al/src/weak_al/data/loaders.py`, `load_imdb()`.",medium
+8,review_foundations,Три типи токенізації?,"Word-level, character-level, subword (BPE/WordPiece/SentencePiece).",medium
+8,review_foundations,Що означає `##` у BERT-токенах?,Продовження попереднього токена (WordPiece).,medium
+8,review_foundations,Що таке OOV?,Out-of-vocabulary; subword-токенізація його усуває.,medium
+8,review_foundations,Розмірність ембедінгу BERT-base?,768.,medium
+8,review_foundations,Розмірність ембедінгу MiniLM?,384.,medium
+8,review_foundations,Типовий розмір vocabulary transformer-моделі?,30K-50K токенів.,medium
+8,review_foundations,Спеціальні токени BERT?,"`[CLS]`, `[SEP]`, `[PAD]`, `[UNK]`, `[MASK]`.",medium
+8,review_foundations,Static vs contextual ембедінги?,Static (Word2Vec): один вектор на слово. Contextual (BERT): залежить від контексту.,medium
+8,review_foundations,Як WordPiece будує словник?,Ітеративно об'єднує найчастіші пари токенів.,medium
+8,review_foundations,Що робить `truncation=True` при `max_length=256`?,Обрізає до перших 256 токенів.,medium
+8,review_foundations,Що таке sentence embedding?,"Вектор фіксованої розмірності, що представляє ціле речення.",medium
+8,review_foundations,Як SBERT тренувався?,Siamese-network на парах речень з міткою схожості (NLI/STS).,medium
+8,review_foundations,Чому не `[CLS]`-токен?,Без fine-tuning не оптимізований під семантичну схожість.,medium
+8,review_foundations,Формула cosine similarity?,"`cos(u,v) = (u·v) / (‖u‖·‖v‖)` ∈ [−1, 1].",medium
+8,review_foundations,Чому MiniLM а не повний BERT для AL?,"Швидкість + менша пам'ять, якість лише на 1-2% нижча.",medium
+8,review_foundations,Що означає frozen SBERT?,Ваги SBERT не оновлюються; згори тренується лише MLP.,medium
+8,review_foundations,Де кешуються ембедінги в `weak-al/`?,`data/cache/{dataset}_{split}.npy`.,medium
+8,review_foundations,Чому AL-стратегії потребують sentence embeddings?,"Diversity (BADGE, CoreSet) міряє відстань у embedding-просторі.",medium
+8,review_foundations,Кількість параметрів DistilBERT?,~66M (BERT-base — 110M).,medium
+8,review_foundations,Кількість encoder-шарів DistilBERT?,6 (BERT-base — 12).,medium
+8,review_foundations,Стандартна LR для BERT fine-tuning?,`2e-5` (Devlin 2019).,medium
+8,review_foundations,Стандартна кількість epoch'ів fine-tuning?,3 (5 для малих labeled pool'ів).,medium
+8,review_foundations,Distillation loss — три компоненти?,`α·CE + β·KL(teacher‖student) + γ·cos_sim(hidden)`.,medium
+8,review_foundations,Що таке catastrophic forgetting?,Втрата pretrained-знань через надто агресивне fine-tuning.,medium
+8,review_foundations,Формула class weights?,`weight_c = 1 / (num_classes × freq_c)`.,medium
+8,review_foundations,`max_seq_length` для IMDb DistilBERT?,256.,medium
+8,review_foundations,Чому `fp16=True`?,Mixed precision — 2× швидкість на T4/A10 GPU.,medium
+8,review_foundations,Чому frozen SBERT у `weak-al/`?,Швидкі AL-ітерації; ембедінги рахуються 1 раз.,medium
+8,review_foundations,Чому fine-tuned DistilBERT у `databricks-final/`?,"Виробничий сценарій, приоритет на якість.",medium
+8,review_foundations,Що таке confusion matrix?,"Таблиця за парами (true_class, predicted_class).",medium
+8,review_foundations,Формула precision?,`TP / (TP + FP)`.,medium
+8,review_foundations,Формула recall?,`TP / (TP + FN)`.,medium
+8,review_foundations,Формула F1?,`2 · P · R / (P + R)` — гармонічне середнє.,medium
+8,review_foundations,Чому F1 гармонічне середнє?,Штрафує за низьке значення будь-якого з двох.,medium
+8,review_foundations,Що таке TP?,True Positive — правильно передбачений positive.,medium
+8,review_foundations,Що таке FN?,"False Negative — передбачено neg, насправді pos.",medium
+8,review_foundations,Чому accuracy замало при дисбалансі?,"Майоритарний клас ""підняв"" accuracy при random-bias predictor'і.",medium
+8,review_foundations,Primary-метрика в `weak-al/`?,`f1_macro`.,medium
+8,review_foundations,Формула F1-macro?,`(1/C) · Σ_c F1_c` — un-weighted середнє по класах.,medium
+8,review_foundations,Формула F1-weighted?,`Σ_c (n_c / N) · F1_c`.,medium
+8,review_foundations,F1-micro для multiclass без overlap?,Дорівнює accuracy.,medium
+8,review_foundations,Що таке stratified split?,"Розбиття, що зберігає пропорції класів у train/test.",medium
+8,review_foundations,Параметр sklearn для stratified split?,`stratify=y` у `train_test_split()`.,medium
+8,review_foundations,Що таке SMOTE?,Синтетичне oversample minority через інтерполяцію між сусідами.,medium
+8,review_foundations,Чому НЕ weighted F1 як primary?,Ховає погану роботу на minority через малу вагу.,medium
+8,review_foundations,`classification_report` — що показує?,Per-class P/R/F1 + macro/weighted averages.,medium
+9,calibration_uncertainty_quality,Що таке калібровка моделі?,Відповідність передбаченої впевненості реальній частоті правильних відповідей у групі такої confidence.,medium
+9,calibration_uncertainty_quality,Що таке reliability diagram?,Графік `conf vs acc` по бінах; ідеальна калібровка = точки на діагоналі.,medium
+9,calibration_uncertainty_quality,Формула ECE?,`ECE = Σ_m (,medium
+9,calibration_uncertainty_quality,Скільки бінів `M` зазвичай у ECE?,"10-15 (рівної ширини на `[0, 1]`).",medium
+9,calibration_uncertainty_quality,Що таке temperature scaling?,Постобробка `p = softmax(z/T)`; параметр `T>0` навчається на val set'і.,medium
+9,calibration_uncertainty_quality,Чи змінює temperature scaling accuracy?,"Ні. `argmax` не залежить від `T>0`, змінюється лише форма розподілу.",medium
+9,calibration_uncertainty_quality,Що таке Platt scaling?,Логістична регресія поверх logits: `p = σ(a·z + b)`; альтернатива temperature scaling.,medium
+9,calibration_uncertainty_quality,Чому без калібровки Entropy/Margin/LC деградують?,Over-confident модель видає ~однакову (низьку) ентропію на всі приклади → AL = Random.,medium
+9,calibration_uncertainty_quality,Прийнятний ECE для PhD?,`≤ 0.05` (5%); вище — обов'язково калібрувати.,medium
+9,calibration_uncertainty_quality,Де калібрується `T` і де рахується ECE?,`T` — на val; ECE — на окремому test set'і (інакше leakage).,medium
+10,math_entropy_information,Формула Shannon's entropy?,`H(X) = -Σ p(x) · log_2 p(x)` (у бітах).,medium
+10,math_entropy_information,Одиниці виміру ентропії?,`log_2` → біти (ML стандарт); `log_e` → нати; `log_10` → бани.,medium
+10,math_entropy_information,"`H([0.5, 0.5])`?",**1 біт** — максимум для binary.,medium
+10,math_entropy_information,"`H([0.99, 0.01])`?",**≈ 0.081 біт** — майже визначений розподіл.,medium
+10,math_entropy_information,"`H([1, 0])`?","**0 біт** — детермінований, жодного сюрпризу.",medium
+10,math_entropy_information,Максимальна ентропія для K-class розподілу?,`log_2 K` (рівномірний розподіл `p_i = 1/K`).,medium
+10,math_entropy_information,Чому в `H` фігурує `-log p`?,"Це ""сюрприз"" події: рідкі (`p→0`) несуть багато інформації, очікувані (`p→1`) — мало.",medium
+10,math_entropy_information,Конвенція `0 · log 0`?,`= 0` (граничний перехід); дозволяє коректно рахувати `H` для розподілів з нулями.,medium
+10,math_entropy_information,Як AL використовує ентропію?,Обирає приклади з найвищою `H(P(y,medium
+10,math_entropy_information,Передумова для застосування `H` в AL?,Калібровка моделі (День 09); інакше всі ентропії ≈ однакові → AL = Random.,medium
+11,math_kmeans_kcenter,Що таке Lloyd's algorithm?,Класичний k-means: alternating assign (E) + update centroids (M) до збіжності.,medium
+11,math_kmeans_kcenter,k-means objective?,`J = Σ_i Σ_{x ∈ C_i} ‖x - μ_i‖²` — сума квадратів відстаней до центроїдів.,medium
+11,math_kmeans_kcenter,k-Center objective?,`J = max_x min_c ‖x - c‖` — мінімізувати максимальну відстань точки до її центру.,medium
+11,math_kmeans_kcenter,k-means++ approximation guarantee?,`E[J] ≤ 8(ln k + 2) · J_OPT` — `𝒪(log k)` в очікуванні.,medium
+11,math_kmeans_kcenter,k-Center greedy approximation guarantee?,"**2-approximation** детерміністично (Gonzalez, 1985).",medium
+11,math_kmeans_kcenter,Як k-means++ обирає кожний наступний центр?,"З ймовірністю `P(x) ∝ D(x)²`, де `D(x)` — мін. відстань до вже-обраних.",medium
+11,math_kmeans_kcenter,Як k-Center greedy обирає кожний наступний центр?,"`argmax_x min_c ‖x - c‖` — детерміністично, найвіддаленіша точка.",medium
+11,math_kmeans_kcenter,Яка AL-стратегія використовує k-means++?,"**BADGE** (Ash et al., 2020) — на gradient embeddings.",medium
+11,math_kmeans_kcenter,Яка AL-стратегія використовує k-Center?,"**CoreSet** (Sener & Savarese, 2018) — на feature embeddings.",medium
+11,math_kmeans_kcenter,`k` у diversity-AL = ...?,"`k = budget` (кількість прикладів на ітерацію), **не** `num_classes`.",medium
+11,math_kmeans_kcenter,"Чому k-Center ""схильний"" до outliers?","Бо `argmax min-distance` завжди виокремить точку, найвіддаленішу від усіх — це й є outlier за визначенням.",medium
+12,active_learning_intro,Що таке Active Learning?,"Парадигма ML, де модель сама обирає, які приклади з нерозміченого пулу розмітити наступними, щоб максимізувати приріст якості на 1 лейбл.",medium
+12,active_learning_intro,Які 4 типи AL існують?,"Pool-Based, Stream-Based, Query Synthesis, Membership Query.",medium
+12,active_learning_intro,Який тип AL у нашому проєкті?,Pool-Based — IMDb статичний корпус з фіксованим unlabeled pool.,medium
+12,active_learning_intro,Канонічна оглядова стаття по AL?,"Settles, B. (2010) ""Active Learning Literature Survey"", CS-TR-1648, Univ. of Wisconsin-Madison.",medium
+12,active_learning_intro,Що таке cold-start retraining?,"Кожна ітерація тренується від pretrained-checkpoint з нуля; повільно, але без accumulated bias.",medium
+12,active_learning_intro,Що таке warm-start retraining?,"Кожна ітерація — fine-tune з ваг попередньої ітерації; швидко, але накопичує bias.",medium
+12,active_learning_intro,Що з cold/warm обрано в `weak-al/` і чому?,Cold-start — для відтворюваності та чесного порівняння стратегій.,medium
+12,active_learning_intro,5 кроків Pool-Based AL loop?,Train → Score → Select top-K → Query Oracle → Augment Labeled.,medium
+12,active_learning_intro,Чому AL не магія?,Економія йде з selection bias на користь корисних прикладів — не з нових алгоритмів.,medium
+12,active_learning_intro,Чому query synthesis майже не для NLP?,"Згенеровані тексти нечитабельні (""латинський салат"") — оракул не зможе мітити.",medium
+13,pool_based_al_loop,5 кроків AL loop?,Train → Score Pool → Select top-K → Query Oracle → Augment Labeled.,medium
+13,pool_based_al_loop,"Де у loop ""вмикається"" стратегія?","На кроці 2 (Score Pool) — `strategy.query(X, labeled_mask, model)`.",medium
+13,pool_based_al_loop,3 stopping criteria?,"Budget exceeded, performance plateau, target reached.",medium
+13,pool_based_al_loop,Який stop реалізовано у `weak-al/`?,Лише budget-based (`while acquired < budget - initial_seed`).,medium
+13,pool_based_al_loop,Чому test set never touched?,Інваріант для чесної evaluation; його порушення = defense-killer.,medium
+13,pool_based_al_loop,Як зберігаємо labeled vs unlabeled?,Через boolean mask `labeled_mask: np.ndarray[bool]` довжини N.,medium
+13,pool_based_al_loop,Trade-off `batch_size = 1` vs `batch_size = 200`?,"1 — найкраща якість, катастрофічна вартість; 200 — стандарт production, ризик batch-redundancy.",medium
+13,pool_based_al_loop,"Скільки ітерацій при budget=5000, seed=500, batch=200?",22 повних + 1 часткова з batch=100.,medium
+13,pool_based_al_loop,Cold-start у `weak-al/` — який метод?,`_train()` викликає `train_mlp()` що створює свіжий MLP щоразу.,medium
+13,pool_based_al_loop,Чому in-place `labeled_mask[idx] = True`?,Щоб уникнути рестарту посилань і непослідовності між компонентами loop.,medium
+13,pool_based_al_loop,Що таке AULC?,Area Under Learning Curve — інтеграл `f1_macro` по `labels_used`; головна агрегована метрика AL (Day 32).,medium
+14,oracle_real_vs_simulated,Що таке oracle у AL?,"Компонент, що повертає правильні лейбли для запитуваних прикладів; у real-AL — людина, у нас — функція.",medium
+14,oracle_real_vs_simulated,Що таке симульований oracle?,"Автоматична функція, що повертає `y_true` без людини; у нас — індексація `np.ndarray`.",medium
+14,oracle_real_vs_simulated,Файл реалізації у `weak-al/`?,`weak-al/src/weak_al/oracle/auto.py` — клас `AutoOracle`.,medium
+14,oracle_real_vs_simulated,Скільки рядків `AutoOracle`?,~25 (включно з docstring) — мінімальна абстракція.,medium
+14,oracle_real_vs_simulated,Конверсія rating → sentiment?,"`1-4 → negative (0)`, `5-6 → neutral (1)`, `7-10 → positive (2)`.",medium
+14,oracle_real_vs_simulated,Кореляція rating ↔ sentiment?,~0.85 за літературою.,medium
+14,oracle_real_vs_simulated,Чому симульований oracle підходить для PhD?,"Детерміністично, відтворювано, дешево, дозволяє ablation; за умови чесного Limitations.",medium
+14,oracle_real_vs_simulated,Що таке noisy oracle?,"Oracle, що повертає `y_true` з ймовірністю `1-p` і випадковий label з `p` (symmetric label noise).",medium
+14,oracle_real_vs_simulated,Як стратегії реагують на noisy oracle?,Entropy деградує сильніше; BADGE/CoreSet стійкіші завдяки diversity.,medium
+14,oracle_real_vs_simulated,Що зробити в Limitations paper'а щодо oracle?,"Зазначити ""simulated oracle, rating-based proxy, correlation ~0.85"".",medium
+14,oracle_real_vs_simulated,Чи test set проходить через ту саму oracle-схему?,Так — інакше systematic train/test mismatch.,medium
+15,strong_baselines,Які 3 категорії strong baselines?,"(1) SBERT+LogReg / SBERT+MLP, (2) off-the-shelf pre-trained sentiment, (3) zero-shot LLM.",medium
+15,strong_baselines,Типовий F1-macro SBERT+LogReg на 3-class IMDb?,0.85-0.88 за 5000 лейблів.,medium
+15,strong_baselines,Який pre-trained sentiment model на binary IMDb?,`distilbert-base-uncased-finetuned-sst-2-english` — ~91% accuracy.,medium
+15,strong_baselines,Який pre-trained sentiment на 3-class?,`cardiffnlp/twitter-roberta-base-sentiment-latest` — ~85-90% F1.,medium
+15,strong_baselines,Чому Random недостатньо як baseline?,"Не відповідає на питання ""чи AL б'є простий no-AL pipeline?"".",medium
+15,strong_baselines,"Що означає ""якщо AL не б'є SBERT+LogReg — нема PhD""?",AL без виграшу над no-AL baseline на тих самих лейблах не має наукової цінності.,medium
+15,strong_baselines,Обов'язковий параметр LogReg на 65/25/10 дисбалансі?,"`class_weight=""balanced""`.",medium
+15,strong_baselines,Чому zero-shot LLM не повний replacement?,"API drift, cost, не reproducible — open-source baseline теж потрібен.",medium
+15,strong_baselines,Типовий F1-macro fine-tuned DistilBERT + BADGE на 3-class IMDb?,0.92-0.94 за 5000 лейблів.,medium
+15,strong_baselines,Як виглядають baselines на learning curve plot'і?,Горизонтальні лінії (не залежать від `labels_used`).,medium
+16,seed_selection,Що таке seed у AL?,Первинне розмічене ядро (типово 500 прикладів) для першого тренування моделі.,medium
+16,seed_selection,Random seed — це що?,Випадковий вибір N точок зі стратифікацією за класами.,medium
+16,seed_selection,Diversity seed — алгоритм?,k-means з k=N на SBERT-ембедінгах → 1 точка з кожного кластера (найближча до центра).,medium
+16,seed_selection,Який виграш diversity-seed над random?,+2-5% F1 на ранніх ітераціях AL.,medium
+16,seed_selection,Що таке cold-start problem?,Початкова ітерація AL з малим `,medium
+16,seed_selection,"Чому `init=""k-means++""`?","Smart seeding, O(log k) approximation; інакше random-init нестабільний.",medium
+16,seed_selection,Чи diversity-seed окремий ablation у PhD?,Так — обов'язково окремий experiment matrix.,medium
+16,seed_selection,Час побудови diversity-seed на 80K × 384?,5-15 хв CPU або 1-3 хв GPU; один раз на експеримент.,medium
+16,seed_selection,Чим diversity-seed відрізняється від CoreSet AL-strategy?,"Seed = одноразовий вибір на старті; CoreSet — стратегія, що працює на кожній ітерації.",medium
+16,seed_selection,k-Center greedy як альтернатива k-means для diversity-seed?,"Так, але відбирає outliers; trade-off coverage vs noise robustness.",medium
+17,seed_stratification,Що таке stratified seed?,Seed з гарантованим розподілом за класами (proportional або balanced).,medium
+17,seed_stratification,Чим proportional від balanced?,Proportional зберігає пропорції dataset'у; balanced — рівна кількість на клас.,medium
+17,seed_stratification,Що робить `StratifiedShuffleSplit`?,Proportional stratification (НЕ balanced).,medium
+17,seed_stratification,Які 3 інструменти контролю imbalance × AL?,(1) stratified seed; (2) class_weight у loss; (3) batch-balancing з min_per_class у select.,medium
+17,seed_stratification,Чому AL без stratified seed → замкнене коло?,Bad calibration → wrong uncertainty → AL bias → more imbalance → bad calibration.,medium
+17,seed_stratification,У `weak-al/` як реалізовано стратифікацію?,`_stratified_initial_mask()` через `StratifiedShuffleSplit` (proportional).,medium
+17,seed_stratification,Що поверне balanced_stratified_seed(167) на 3-class IMDb?,~167 з кожного класу → ~501 total seed.,medium
+17,seed_stratification,Який fallback у `_stratified_initial_mask`?,"Random selection через `rng.choice(N, size=n, replace=False)` на `ValueError`.",medium
+17,seed_stratification,min_per_class — що це?,"Параметр стратегії, гарантує мінімум представників на клас у кожному AL-батчі.",medium
+17,seed_stratification,Як перевірити seed-balance після ініціалізації?,"`np.unique(y_train[seed_idx], return_counts=True)` + порівняння з очікуванням.",medium
+19,review_al_intro,Що таке калібровка моделі?,Відповідність передбаченої впевненості реальній частоті правильних відповідей у групі такої confidence.,medium
+19,review_al_intro,Що таке reliability diagram?,Графік `conf vs acc` по бінах; ідеальна калібровка = точки на діагоналі.,medium
+19,review_al_intro,Формула ECE?,`ECE = Σ_m (,medium
+19,review_al_intro,Скільки бінів `M` зазвичай у ECE?,"10-15 (рівної ширини на `[0, 1]`).",medium
+19,review_al_intro,Що таке temperature scaling?,`p = softmax(z/T)`; `T>0` навчається на val set'і мінімізацією NLL.,medium
+19,review_al_intro,Чи змінює temperature scaling accuracy?,Ні. `argmax` не залежить від `T>0`.,medium
+19,review_al_intro,Що таке Platt scaling?,`p = σ(a·z + b)` — логістична регресія поверх logits; альтернатива TS.,medium
+19,review_al_intro,Чому без калібровки Entropy/Margin/LC деградують?,Over-confident модель → однакова низька ентропія на всі приклади → AL = Random.,medium
+19,review_al_intro,Прийнятний ECE для PhD?,`≤ 0.05` (5%).,medium
+19,review_al_intro,Де калібрується `T` і де рахується ECE?,`T` — на val; ECE — на окремому test (інакше leakage).,medium
+19,review_al_intro,Формула Shannon's entropy?,`H(X) = -Σ p(x) · log_2 p(x)` (у бітах).,medium
+19,review_al_intro,Одиниці виміру ентропії?,`log_2` → біти (ML); `log_e` → нати; `log_10` → бани.,medium
+19,review_al_intro,"`H([0.5, 0.5])`?",**1 біт** — максимум для binary.,medium
+19,review_al_intro,"`H([0.99, 0.01])`?",**≈ 0.081 біт** — майже визначений.,medium
+19,review_al_intro,"`H([1, 0])`?",**0 біт** — детермінований.,medium
+19,review_al_intro,Максимальна ентропія для K-class?,`log_2 K` (рівномірний розподіл).,medium
+19,review_al_intro,Чому в `H` фігурує `-log p`?,"Це ""сюрприз"" події: рідкі несуть багато інформації, очікувані — мало.",medium
+19,review_al_intro,Конвенція `0 · log 0`?,`= 0` (граничний перехід).,medium
+19,review_al_intro,Як AL використовує ентропію?,Обирає приклади з найвищою `H(P(y,medium
+19,review_al_intro,Передумова для застосування `H` в AL?,Калібровка моделі.,medium
+19,review_al_intro,Що таке Lloyd's algorithm?,Класичний k-means: alternating assign (E) + update centroids (M).,medium
+19,review_al_intro,k-means objective?,`J = Σ ‖x - μ‖²` — сума квадратів відстаней до центроїдів.,medium
+19,review_al_intro,k-Center objective?,`J = max_x min_c ‖x - c‖` — мінімізувати найгіршу відстань.,medium
+19,review_al_intro,k-means++ approximation guarantee?,`E[J] ≤ 8(ln k + 2) · J_OPT` — O(log k).,medium
+19,review_al_intro,k-Center greedy approximation guarantee?,**2-approximation** детерміністично.,medium
+19,review_al_intro,Як k-means++ обирає наступний центр?,З ймовірністю `P(x) ∝ D(x)²`.,medium
+19,review_al_intro,Як k-Center greedy обирає наступний центр?,`argmax min-distance` — найвіддаленіша точка.,medium
+19,review_al_intro,Яка AL-стратегія використовує k-means++?,"**BADGE** (Ash et al., 2020).",medium
+19,review_al_intro,Яка AL-стратегія використовує k-Center?,"**CoreSet** (Sener & Savarese, 2018).",medium
+19,review_al_intro,`k` у diversity-AL = ?,`k = budget` на ітерацію (не num_classes).,medium
+19,review_al_intro,"Чому k-Center ""схильний"" до outliers?",Бо `argmax min-distance` завжди виокремлює найвіддаленіші.,medium
+19,review_al_intro,Що таке Active Learning?,"Парадигма ML, де модель сама обирає, які приклади мітити наступними.",medium
+19,review_al_intro,Які 4 типи AL?,"Pool-Based, Stream-Based, Query Synthesis, Membership Query.",medium
+19,review_al_intro,Який тип AL у нашому проєкті?,Pool-Based — IMDb статичний корпус.,medium
+19,review_al_intro,Канонічна оглядова по AL?,"Settles, B. (2010) ""Active Learning Literature Survey"", CS-TR-1648.",medium
+19,review_al_intro,Cold-start retraining?,"Кожна ітерація — з нуля (pretrained checkpoint); повільно, без bias.",medium
+19,review_al_intro,Warm-start retraining?,"Fine-tune з ваг попередньої ітерації; швидко, накопичує bias.",medium
+19,review_al_intro,Що обрано у `weak-al/`?,Cold-start — для відтворюваності.,medium
+19,review_al_intro,5 кроків Pool-Based AL loop?,Train → Score → Select top-K → Query Oracle → Augment Labeled.,medium
+19,review_al_intro,Чому AL не магія?,Економія йде з selection bias на користь корисних прикладів.,medium
+19,review_al_intro,Чому query synthesis майже не для NLP?,Згенеровані тексти нечитабельні.,medium
+19,review_al_intro,"Де у loop ""вмикається"" стратегія?",На кроці 2 (Score Pool) — `strategy.query(...)`.,medium
+19,review_al_intro,3 stopping criteria?,"Budget, plateau, target.",medium
+19,review_al_intro,Який stop у `weak-al/`?,Лише budget-based.,medium
+19,review_al_intro,Чому test set never touched?,Інваріант для чесної evaluation; його порушення = defense-killer.,medium
+19,review_al_intro,Як зберігаємо labeled vs unlabeled?,Boolean mask `labeled_mask: np.ndarray[bool]`.,medium
+19,review_al_intro,Trade-off batch_size = 1 vs 200?,"1 — найкраща якість, неможливо дорого; 200 — стандарт production.",medium
+19,review_al_intro,"Ітерацій при budget=5000, seed=500, batch=200?",22 повних + 1 часткова з batch=100.,medium
+19,review_al_intro,Чому in-place `labeled_mask[idx] = True`?,Щоб уникнути рестарту посилань між компонентами.,medium
+19,review_al_intro,Що таке AULC?,Area Under Learning Curve — головна агрегована метрика AL.,medium
+19,review_al_intro,Що таке oracle у AL?,"Компонент, що повертає правильні лейбли для запитуваних прикладів.",medium
+19,review_al_intro,Файл реалізації?,`weak-al/src/weak_al/oracle/auto.py` — клас `AutoOracle`.,medium
+19,review_al_intro,Конверсія rating → sentiment?,"`1-4 → neg (0)`, `5-6 → neu (1)`, `7-10 → pos (2)`.",medium
+19,review_al_intro,Кореляція rating ↔ sentiment?,~0.85 за літературою.,medium
+19,review_al_intro,Що таке noisy oracle?,Oracle з ймовірністю шуму `p`; повертає random label з ймовірністю `p`.,medium
+19,review_al_intro,Як стратегії реагують на noisy oracle?,Entropy деградує сильніше; BADGE/CoreSet стійкіші.,medium
+19,review_al_intro,3 категорії strong baselines?,(1) SBERT+LogReg; (2) pre-trained sentiment; (3) zero-shot LLM.,medium
+19,review_al_intro,F1-macro SBERT+LogReg на 3-class IMDb?,0.85-0.88 за 5000 лейблів.,medium
+19,review_al_intro,Pre-trained binary IMDb baseline?,`distilbert-base-uncased-finetuned-sst-2-english` — ~91% accuracy.,medium
+19,review_al_intro,Pre-trained 3-class baseline?,`cardiffnlp/twitter-roberta-base-sentiment-latest`.,medium
+19,review_al_intro,Чому Random недостатньо?,"Не відповідає, чи AL б'є простий no-AL pipeline.",medium
+19,review_al_intro,Обов'язковий параметр LogReg на 65/25/10?,"`class_weight=""balanced""`.",medium
+19,review_al_intro,Чому zero-shot LLM не повний replacement?,"API drift, cost, не reproducible.",medium
+19,review_al_intro,Що таке seed у AL?,Первинне розмічене ядро (типово 500) для першого тренування.,medium
+19,review_al_intro,Diversity seed — алгоритм?,k-means(500) на SBERT → 1 точка з кожного кластера (найближча до центра).,medium
+19,review_al_intro,Виграш diversity-seed над random?,+2-5% F1 на ранніх ітераціях.,medium
+19,review_al_intro,Cold-start problem?,Початкова ітерація з малим `,medium
+19,review_al_intro,"Чому `init=""k-means++""`?","Smart seeding, O(log k); інакше random-init нестабільний.",medium
+19,review_al_intro,Stratified seed — що це?,Seed з гарантованим розподілом за класами (proportional/balanced).,medium
+19,review_al_intro,Чим proportional від balanced?,Proportional зберігає пропорції dataset; balanced — рівна кількість на клас.,medium
+19,review_al_intro,Що робить `StratifiedShuffleSplit`?,Proportional stratification (НЕ balanced).,medium
+19,review_al_intro,3 інструменти контролю imbalance × AL?,(1) stratified seed; (2) class_weight у loss; (3) batch-balancing з min_per_class.,medium
+19,review_al_intro,"Замкнене коло ""imbalance × AL""?",Bad calib → wrong uncertainty → AL bias → more imbalance → bad calib.,medium
+19,review_al_intro,Balanced seed розподіл для 500 на 3-class?,167/167/166 (приблизно рівна кількість на клас).,medium
+20,uncertainty_lc_margin,Формула Least Confidence?,`score_i = 1 - max_c p(c,medium
+20,uncertainty_lc_margin,Формула Margin Sampling?,"`score_i = 1 - (p_top1 - p_top2)`, p_top сортовані спадно.",medium
+20,uncertainty_lc_margin,Чому на C=2 LC ≡ Margin?,`Margin = 2·LC` (моноtonna функція від `p_1`) → ідентичне ранжування.,medium
+20,uncertainty_lc_margin,Чому Margin часто кращий за LC на multi-class?,"Бачить ""конкуренцію топ-2"", а LC — лише топ-1. На `[0.4, 0.3, 0.3]` vs `[0.45, 0.40, 0.15]` Margin обере другий.",medium
+20,uncertainty_lc_margin,Складність LC/Margin?,`O(,medium
+20,uncertainty_lc_margin,Передумова застосування LC/Margin в AL?,Калібрована модель (Day 09 — temperature scaling).,medium
+20,uncertainty_lc_margin,Чи уникають LC/Margin redundancy в батчі?,"Ні — можуть обрати 200 схожих прикладів з однієї ""сірої зони"". Лікується BADGE/CoreSet.",medium
+20,uncertainty_lc_margin,AULC LC vs Margin на AGNews у `weak-al/`?,"LC=0.789, Margin=0.807. Margin виграє на 4-class.",medium
+20,uncertainty_lc_margin,AULC LC vs Margin на IMDb (binary) у `weak-al/`?,Обидва 0.7049 — ідентичні (як і має бути на C=2).,medium
+20,uncertainty_lc_margin,Файл реалізації?,"`weak-al/src/weak_al/al_strategies/uncertainty.py:LeastConfidence, MarginSampling`.",medium
+21,uncertainty_entropy,Формула Entropy Sampling в AL?,`score_i = -Σ p_c · log(p_c + eps)`; argmax → top-K.,medium
+21,uncertainty_entropy,Конвенція `0 · log 0`?,`= 0` (граничний перехід); у коді `+ eps` для numerical safety.,medium
+21,uncertainty_entropy,Max entropy для K-class?,"`log K` при uniform `p = (1/K, ..., 1/K)`.",medium
+21,uncertainty_entropy,Чому на binary LC ≡ Margin ≡ Entropy?,Усі три — моноtonнi функції від `p_1`; ранжування ідентичне.,medium
+21,uncertainty_entropy,Чому Entropy найкрихкіша до калібровки?,Use of всіх координат → over-confident модель змушує всі координати ≈ топ-1 → стратегія = Random.,medium
+21,uncertainty_entropy,На AGNews хто кращий: Entropy чи Margin?,Margin (0.807 vs 0.793) — pairwise boundary better caught by margin.,medium
+21,uncertainty_entropy,Складність Entropy?,`O(,medium
+21,uncertainty_entropy,Файл реалізації?,`weak-al/src/weak_al/al_strategies/uncertainty.py:EntropySampling.score()` (рядки 50-62).,medium
+21,uncertainty_entropy,Теоретичне обґрунтування Entropy?,Shannon's information theory: максимальна `H` ↔ максимальна інформаційна цінність.,medium
+21,uncertainty_entropy,Чи різні `log_2`/`log_e`/`log_10` міняють ранжування?,Ні — лише шкалу. Ранжування ідентичне.,medium
+22,qbc_query_by_committee,Що таке QBC?,"Ensemble-based AL: K моделей голосують, обираємо приклади з max disagreement.",medium
+22,qbc_query_by_committee,Vote Entropy formula?,"`VE(x) = -Σ_c (V_c/K) · log(V_c/K + eps)`, V_c — голоси за клас c.",medium
+22,qbc_query_by_committee,Стандартний розмір комітету K?,"5 (літературний стандарт; <3 нестабільно, >10 marginal).",medium
+22,qbc_query_by_committee,Bootstrap-bagging principle?,Кожен член тренується на вибірці `,medium
+22,qbc_query_by_committee,Складність QBC?,`O(K ×,medium
+22,qbc_query_by_committee,Класична робота QBC?,"Seung, Opper, Sompolinsky (1992) ""Query by Committee"" COLT.",medium
+22,qbc_query_by_committee,Theoretical guarantee QBC?,`O(log 1/ε)` запитів у realizable case (Freund et al. 1997).,medium
+22,qbc_query_by_committee,Echo chamber problem?,При,medium
+22,qbc_query_by_committee,Альтернатива vote entropy?,KL-divergence між членами або Jensen-Shannon (soft-aware).,medium
+22,qbc_query_by_committee,AULC QBC vs Random на AGNews у `weak-al/`?,QBC = 0.709 < Random = 0.796 — програє через echo chamber.,medium
+22,qbc_query_by_committee,Файл реалізації?,`weak-al/src/weak_al/al_strategies/qbc.py:QueryByCommittee`.,medium
+24,bald_concept,Що таке epistemic uncertainty?,Невизначеність через брак даних — лікується розширенням labeled set; AL **хоче** цей тип.,medium
+24,bald_concept,Що таке aleatoric uncertainty?,Невизначеність через шум у даних — не лікується мітками; AL **уникає** цього типу.,medium
+24,bald_concept,BALD-score формула?,`I(Y; θ,medium
+24,bald_concept,Що таке MC-Dropout?,Inference з активним Dropout (`model.train()`); кожен pass — semp з approximate Bayesian posterior.,medium
+24,bald_concept,Скільки MC-passes T?,10-20 типово; T=1 = degenerate (BALD=0); T>50 — marginal gain.,medium
+24,bald_concept,Який dropout rate для MC-Dropout?,"0.2-0.3 типово; <0.1 — мала diversity, >0.5 — занадто шумно.",medium
+24,bald_concept,Найпоширеніша помилка BALD?,Забути `model.train()` під час inference → Dropout вимкнено → MC-passes ідентичні → BALD=0.,medium
+24,bald_concept,Хто запропонував BALD?,"Houlsby, Hernández-Lobato, Hutton, Ghahramani (2011).",medium
+24,bald_concept,Хто обґрунтував MC-Dropout?,"Gal & Ghahramani, ""Dropout as Bayesian Approximation"", ICML 2016.",medium
+24,bald_concept,Чим BALD відрізняється від QBC?,BALD = одна модель + T MC-Dropout passes; QBC = K окремих bootstrap-моделей.,medium
+24,bald_concept,AULC BALD vs Random на AGNews у `weak-al/`?,BALD=0.591 < Random=0.796 — катастрофічний програш low-budget regime.,medium
+25,bald_math_mc_dropout,BALD-score формула?,`BALD(x) = H[E_θ p(y,medium
+25,bald_math_mc_dropout,Перший член BALD = ?,`H[E p]` — predictive entropy = total uncertainty.,medium
+25,bald_math_mc_dropout,Другий член BALD = ?,`E[H p]` — expected entropy = aleatoric uncertainty.,medium
+25,bald_math_mc_dropout,Різниця між першим і другим = ?,Epistemic uncertainty — що AL хоче.,medium
+25,bald_math_mc_dropout,BALD-score при T passes ідентичних?,0 (degenerate: `H[p] - H[p] = 0`).,medium
+25,bald_math_mc_dropout,BALD-score при passes maximally розходяться (one-hot у різні класи)?,`log K` — максимальна epistemic uncertainty.,medium
+25,bald_math_mc_dropout,Standard T?,20 (sweet spot accuracy-cost).,medium
+25,bald_math_mc_dropout,Standard `p_dropout`?,0.3 для MLP.,medium
+25,bald_math_mc_dropout,Складність BALD?,`O(T · M · C)` — T× cost проти LC/Margin/Entropy.,medium
+25,bald_math_mc_dropout,`model.train()` чи `model.eval()` під час MC-Dropout?,**`model.train()`** — Dropout активний.,medium
+25,bald_math_mc_dropout,Найпоширеніша помилка BALD?,Забути `model.train()` → Dropout вимкнено → MC-passes ідентичні → BALD=0 для всіх.,medium
+25,bald_math_mc_dropout,Файл реалізації?,`weak-al/src/weak_al/al_strategies/bald.py` + `models/mlp.py:predict_proba_mc`.,medium
+26,coreset_kcenter,Що таке CoreSet?,AL-стратегія pure-diversity: обирає точки максимально віддалені від labeled у feature space.,medium
+26,coreset_kcenter,k-center objective?,`min_S max_x min_s,medium
+26,coreset_kcenter,k-Center greedy algorithm?,Жадібний farthest-first traversal: argmax min-distance на кожному кроці.,medium
+26,coreset_kcenter,Approximation guarantee greedy?,**2-approximation** детерміністично (Gonzalez 1985).,medium
+26,coreset_kcenter,Generalization bound CoreSet?,"`Loss(θ, U) ≤ Loss(θ, L) + 2β · δ(L)` (Sener & Savarese 2018).",medium
+26,coreset_kcenter,Чи потрібен model для CoreSet?,**Ні** — model-agnostic; працює навіть на свіжому ненавченому.,medium
+26,coreset_kcenter,Чи залежить CoreSet від калібровки?,**Ні** — не дивиться на ймовірності.,medium
+26,coreset_kcenter,Pool subsampling розмір?,`max_pool_size=10_000` standard у `weak-al/coreset.py`.,medium
+26,coreset_kcenter,Коли CoreSet виграє?,"Cold-start (бюджет<50), noisy oracle, regression, continual learning.",medium
+26,coreset_kcenter,Коли CoreSet програє?,"Mid-budget (модель уже навчена), classification з чіткою boundary.",medium
+26,coreset_kcenter,AULC CoreSet vs Random на AGNews у `weak-al/`?,CoreSet=0.776 < Random=0.796 — програє.,medium
+26,coreset_kcenter,Файл реалізації?,`weak-al/src/weak_al/al_strategies/coreset.py`.,medium
+27,badge_concept,Що таке BADGE?,Batch Active learning by Diverse Gradient Embeddings (Ash et al. NeurIPS 2020).,medium
+27,badge_concept,Gradient embedding formula?,"`g(x) = (p̂ - e_ŷ) ⊗ h(x)` ∈ R^{C·d}, `ŷ = argmax p̂`.",medium
+27,badge_concept,Що означає `δ = p̂ - e_ŷ`?,Closed-form градієнт cross-entropy loss по weights останнього шару при псевдо-мітці.,medium
+27,badge_concept,Як BADGE обирає batch?,k-means++ seeding на множині gradient embeddings.,medium
+27,badge_concept,Approximation guarantee BADGE?,O(log k) (Arthur & Vassilvitskii 2007 для k-means++).,medium
+27,badge_concept,BADGE vs CoreSet — у чому відмінність?,CoreSet: diversity у `φ(x)` (pure). BADGE: diversity у `δ ⊗ φ(x)` (з uncertainty).,medium
+27,badge_concept,BADGE vs LC+CoreSet окремо — чому BADGE краще?,BADGE — **одна** геометрична величина (uncertainty AND diversity); немає `α`-тюнінгу або скейлінгу метрик.,medium
+27,badge_concept,Cold-start failure BADGE?,На \,medium
+27,badge_concept,Файл реалізації?,`weak-al/src/weak_al/al_strategies/badge.py`.,medium
+27,badge_concept,AULC BADGE vs Random на AGNews у `weak-al/`?,0.790 vs 0.796 — ≈ Random на 300 labels (перевага на >500).,medium
+29,al_pitfalls_failure_modes,6 failure modes AL?,"Cold-start, poor calibration, redundancy, noisy oracle, distribution shift, model transfer failure.",medium
+29,al_pitfalls_failure_modes,Cold-start failure: який метод стійкий?,CoreSet (model-agnostic) та Random. Решта страждають.,medium
+29,al_pitfalls_failure_modes,Poor calibration failure: який метод катастрофічний?,BALD (MC-passes ідентичні без diverse calibration). Entropy теж сильно страждає.,medium
+29,al_pitfalls_failure_modes,Redundancy failure: які методи страждають?,"LC, Margin, Entropy (pure uncertainty без diversity). BADGE/CoreSet/QBC стійкі.",medium
+29,al_pitfalls_failure_modes,Noisy oracle (10% noise): який метод найстійкіший?,"CoreSet (ігнорує labels). BADGE -20% AULC, Entropy -30%.",medium
+29,al_pitfalls_failure_modes,Model transfer failure — що це?,AL ranking ≠ переноситься між MLP / CNN / BERT (Lowell et al. EMNLP 2019).,medium
+29,al_pitfalls_failure_modes,Publication bias scale?,~30% AL-papers overestimate gains (Cawley & Talbot 2010).,medium
+29,al_pitfalls_failure_modes,Defense проти publication bias?,"3+ seeds, mean±std, multi-budget, calibration monitoring, honest failure disclosure.",medium
+29,al_pitfalls_failure_modes,Lowell et al. (2019) — ключовий paper?,"""Practical Obstacles to Deploying Active Learning"" — EMNLP.",medium
+29,al_pitfalls_failure_modes,Hyperparameter tuning на test set — чому Bad?,"Data leakage — AL ""тюниться"" побачивши test, overstate gains.",medium
+30,al_vs_ssl,Що таке SSL?,Semi-Supervised Learning: використовує unlabeled data напряму через pseudo-labels/consistency.,medium
+30,al_vs_ssl,3 paradigms SSL?,"Self-training (pseudo-labeling), consistency regularization (Pi/Mean Teacher), hybrid (FixMatch).",medium
+30,al_vs_ssl,FixMatch — хто і коли?,"Sohn et al., NeurIPS 2020.",medium
+30,al_vs_ssl,FixMatch loss high-level?,"`[max p_weak > τ] · CE(p_strong, argmax p_weak)`, τ≈0.95.",medium
+30,al_vs_ssl,FixMatch accuracy CIFAR-10 з 250 labels?,~94%.,medium
+30,al_vs_ssl,Чому AL і SSL не суперники?,"AL обирає що мітити (small labeled), SSL використовує решту (unlabeled). Доповнення.",medium
+30,al_vs_ssl,AL + SSL combinations — приклади?,"CSAL, CLUE, PEEL (2021-2024).",medium
+30,al_vs_ssl,AL виграє SSL у яких сценаріях?,"Imbalanced data, high-stakes domains (medical/legal), poor augmentation, audit-trail вимоги.",medium
+30,al_vs_ssl,SSL bottleneck?,Якість pseudo-labels (error amplification у self-training).,medium
+30,al_vs_ssl,AL bottleneck?,Annotation budget (експерт-час).,medium
+30,al_vs_ssl,Чому SSL без augmentation не працює?,Consistency regularization потребує `weak(x)` і `strong(x)` — без них collapse to identity.,medium
+31,review_al_strategies,Формула LC?,`score_i = 1 - max_c p(c,medium
+31,review_al_strategies,Формула Margin?,`score_i = 1 - (p_top1 - p_top2)`.,medium
+31,review_al_strategies,Чому LC ≡ Margin на binary?,`Margin = 2·LC` — моноtonнa функція від `p_1`.,medium
+31,review_al_strategies,Чому Margin кращий на multi-class?,Бачить топ-2 розрив; LC — лише топ-1.,medium
+31,review_al_strategies,Складність LC/Margin?,`O(,medium
+31,review_al_strategies,Передумова застосування?,Калібрована модель (ECE ≤ 0.05).,medium
+31,review_al_strategies,Уникають LC/Margin redundancy?,Ні — можуть обрати 200 схожих.,medium
+31,review_al_strategies,AULC Margin vs LC на AGNews?,"Margin=0.807, LC=0.789.",medium
+31,review_al_strategies,AULC LC vs Margin на IMDb (binary)?,Обидва 0.7049 — ідентичні.,medium
+31,review_al_strategies,Файл реалізації?,"`weak-al/al_strategies/uncertainty.py:LeastConfidence, MarginSampling`.",medium
+31,review_al_strategies,Формула Entropy?,`score_i = -Σ p_c · log(p_c + eps)`.,medium
+31,review_al_strategies,Конвенція `0 · log 0`?,`= 0`; у коді `+ eps`.,medium
+31,review_al_strategies,Max entropy для K-class?,`log K` при uniform `p`.,medium
+31,review_al_strategies,Чому на binary LC ≡ Margin ≡ Entropy?,Усі — моноtonнi функції від `p_1`.,medium
+31,review_al_strategies,Чому Entropy найкрихкіша до калібровки?,Use of всіх K координат — over-confident → всі ≈ 0.,medium
+31,review_al_strategies,На AGNews хто кращий: Entropy чи Margin?,Margin (0.807 vs 0.793).,medium
+31,review_al_strategies,Теоретичне обґрунтування Entropy?,Shannon's information theory.,medium
+31,review_al_strategies,Складність Entropy?,`O(,medium
+31,review_al_strategies,Що враховує Entropy на C ≥ 3 проти LC?,"Усі K координат, а не лише топ-1.",medium
+31,review_al_strategies,Файл реалізації?,`weak-al/al_strategies/uncertainty.py:EntropySampling`.,medium
+31,review_al_strategies,Що таке QBC?,"Ensemble-based AL: K моделей голосують, обираємо max disagreement.",medium
+31,review_al_strategies,Vote Entropy formula?,`VE = -Σ_c (V_c/K) · log(V_c/K + eps)`.,medium
+31,review_al_strategies,Стандартний K?,5 (літ. стандарт).,medium
+31,review_al_strategies,Bootstrap principle?,`,medium
+31,review_al_strategies,Складність QBC?,5× single-model (K=5 тренувань).,medium
+31,review_al_strategies,Першоджерело QBC?,"Seung et al. (1992) ""Query by Committee"" COLT.",medium
+31,review_al_strategies,Theoretical guarantee QBC?,`O(log 1/ε)` запитів у realizable (Freund 1997).,medium
+31,review_al_strategies,Echo chamber?,При,medium
+31,review_al_strategies,AULC QBC vs Random на AGNews?,QBC=0.709 < Random=0.796.,medium
+31,review_al_strategies,Файл реалізації?,`weak-al/al_strategies/qbc.py`.,medium
+31,review_al_strategies,Epistemic uncertainty?,Невизначеність через брак даних; AL **хоче**.,medium
+31,review_al_strategies,Aleatoric uncertainty?,Невизначеність через шум; AL **уникає**.,medium
+31,review_al_strategies,BALD-score formula?,`BALD(x) = H[E_θ p] - E_θ H[p]` — mutual information.,medium
+31,review_al_strategies,Перший член BALD = ?,Predictive entropy = total uncertainty.,medium
+31,review_al_strategies,Другий член BALD = ?,Expected entropy = aleatoric.,medium
+31,review_al_strategies,Різниця = ?,Epistemic uncertainty — що AL хоче.,medium
+31,review_al_strategies,MC-Dropout — як працює?,`model.train()` + T forward passes ≈ posterior sampling.,medium
+31,review_al_strategies,Standard T?,20 (sweet spot accuracy-cost).,medium
+31,review_al_strategies,Standard `p_dropout`?,0.3 для MLP.,medium
+31,review_al_strategies,Чому Bald=0 при T=1?,Degenerate: H[p] - H[p] = 0.,medium
+31,review_al_strategies,BALD-score при passes maximally розходяться?,`log K` (max epistemic).,medium
+31,review_al_strategies,Найпоширеніша помилка BALD?,Забути `model.train()` → BALD=0 для всіх.,medium
+31,review_al_strategies,Першоджерело BALD?,Houlsby et al. (2011).,medium
+31,review_al_strategies,Hу обґрунтував MC-Dropout?,"Gal & Ghahramani, ICML 2016.",medium
+31,review_al_strategies,AULC BALD vs Random на AGNews?,BALD=0.591 < Random=0.796 (катастрофа).,medium
+31,review_al_strategies,Що таке CoreSet?,Pure-diversity AL: точки максимально віддалені від labeled у feature space.,medium
+31,review_al_strategies,k-Center objective?,`min_S max_x min_s,medium
+31,review_al_strategies,k-Center greedy approximation?,2-approximation (Gonzalez 1985).,medium
+31,review_al_strategies,Generalization bound?,"`Loss(θ, U) ≤ Loss(θ, L) + 2β · δ(L)` (Sener & Savarese 2018).",medium
+31,review_al_strategies,Чи потрібен model?,**Ні** — model-agnostic.,medium
+31,review_al_strategies,Чи залежить від калібровки?,Ні.,medium
+31,review_al_strategies,Pool subsampling розмір?,10_000 standard.,medium
+31,review_al_strategies,Коли CoreSet виграє?,"Cold-start (<50), noisy oracle, regression, continual learning.",medium
+31,review_al_strategies,AULC CoreSet vs Random на AGNews?,CoreSet=0.776 < Random=0.796.,medium
+31,review_al_strategies,Файл реалізації?,`weak-al/al_strategies/coreset.py`.,medium
+31,review_al_strategies,Що таке BADGE?,Batch Active learning by Diverse Gradient Embeddings (Ash et al. NeurIPS 2020).,medium
+31,review_al_strategies,Gradient embedding formula?,`g(x) = (p̂ - e_ŷ) ⊗ h(x)` ∈ R^{C·d}.,medium
+31,review_al_strategies,Що означає `δ = p̂ - e_ŷ`?,Closed-form градієнт CE loss по weights останнього шару.,medium
+31,review_al_strategies,Як BADGE обирає batch?,k-means++ seeding на gradient embeddings.,medium
+31,review_al_strategies,BADGE approximation guarantee?,O(log k) (Arthur & Vassilvitskii 2007).,medium
+31,review_al_strategies,BADGE vs CoreSet — у чому різниця?,CoreSet: `φ`. BADGE: `δ ⊗ φ` (feature × uncertainty).,medium
+31,review_al_strategies,Cold-start failure BADGE?,Pseudo-label hallucination → noisy gradient embeddings.,medium
+31,review_al_strategies,AULC BADGE на AGNews?,0.790 ≈ Random (перевага на >500 labels).,medium
+31,review_al_strategies,6 failure modes AL?,"Cold-start, calibration, redundancy, noisy oracle, distribution shift, model transfer.",medium
+31,review_al_strategies,Cold-start failure: стійкий метод?,CoreSet (model-agnostic) та Random.,medium
+31,review_al_strategies,Poor calibration: катастрофічний метод?,BALD; також Entropy.,medium
+31,review_al_strategies,Model transfer failure?,AL ranking ≠ переноситься між MLP/CNN/BERT (Lowell et al. 2019).,medium
+31,review_al_strategies,Що таке SSL?,Semi-Supervised Learning: використовує unlabeled через pseudo-labels/consistency.,medium
+31,review_al_strategies,FixMatch — хто і коли?,"Sohn et al., NeurIPS 2020.",medium
+31,review_al_strategies,FixMatch accuracy на CIFAR-10 з 250 labels?,~94%.,medium
+31,review_al_strategies,Чому AL і SSL не суперники?,"Доповнення: AL обирає що мітити, SSL використовує unlabeled.",medium
+31,review_al_strategies,AL виграє SSL у яких сценаріях?,"Imbalanced data, high-stakes, poor augmentation, audit-trail.",medium
+31,review_al_strategies,AL+SSL combinations?,"CSAL, CLUE, PEEL (2021-2024).",medium
+32,learning_curves_aulc,Що таке learning curve?,"Послідовність `(n_labeled, f1_macro)` після кожної AL-ітерації; вісь X = бюджет, Y = якість.",medium
+32,learning_curves_aulc,AULC формула?,"`∫ f1(n) dn / (n_max - n_min)`, чисельно trapezoidal sum.",medium
+32,learning_curves_aulc,AULC діапазон?,"`[0, 1]` для normalised.",medium
+32,learning_curves_aulc,Чому normalise AULC?,Робить число порівнянним з F1 (одна шкала) і незалежним від span budget.,medium
+32,learning_curves_aulc,Trapezoidal rule formula?,`Σ (f1_i + f1_{i+1})/2 · Δn_i`.,medium
+32,learning_curves_aulc,AULC залежить від `n_max`?,"Так, кардинально. Порівнювати лише при однаковому `n_max`.",medium
+32,learning_curves_aulc,AULC vs final F1 — коли різниця максимальна?,"Коли learning curve має ранній швидкий зріст і плато: AULC високий, final F1 — фінальна точка плато.",medium
+32,learning_curves_aulc,Що потрібно поряд з AULC у paper?,Std через 3+ seeds + bootstrap CI (Day 34) + label efficiency (Day 33).,medium
+32,learning_curves_aulc,Файл реалізації AULC?,`weak-al/src/weak_al/evaluation/metrics.py::compute_aulc()`.,medium
+32,learning_curves_aulc,AULC BADGE на AGNews (n=300)?,0.7904 — близько до Random (0.7958). Перевага BADGE розкривається на >500.,medium
+32,learning_curves_aulc,AULC BALD на AGNews?,0.5913 — катастрофічно low через дип ~40-80 labels.,medium
+33,label_efficiency,Label efficiency формула?,"`LE(strategy, τ) = labels_to_τ(Random) / labels_to_τ(strategy)`.",medium
+33,label_efficiency,Чому LE — **головна** PhD-метрика?,"Пряма відповідь на practical claim: ""у N разів менше лейблів для target"". Reviewer-friendly.",medium
+33,label_efficiency,Як вибрати target τ?,"Звітуй mehrere: 80%, 90%, 95% від Full Supervised. Cherry-pick одного — слабка позиція.",medium
+33,label_efficiency,LE при τ=0.85 vs τ=0.95 — що більше?,Зазвичай LE@85% > LE@95% — бо AL виграш зменшується ближче до Full Supervised.,medium
+33,label_efficiency,"Що значить ""10× label efficiency""?","Strategy досягає τ at 10× менше лейблів, ніж Random. Strong PhD claim.",medium
+33,label_efficiency,LE без CI — ризик?,"Single seed → reviewer ""lucky seed?"" → defense fail. Bootstrap CI обов'язково.",medium
+33,label_efficiency,Якщо strategy НЕ досягає τ?,"`LE = 0` (`labels_strategy = ∞`). Table: "">n_max"" або ""DNR"".",medium
+33,label_efficiency,LE > 1 при final F1 < Random — можливо?,"Так, при plateau behaviour. Звітуй обидва числа.",medium
+33,label_efficiency,LE vs AULC — interchangeable?,"Ні, корельовані але різні. LE — пряма ""save labels""; AULC — інтегральна якість.",medium
+33,label_efficiency,На `databricks-final` гіпотеза LE BADGE@90% IMDb?,≈ 10× over Random. Якщо доведено — сильна PhD-теза.,medium
+33,label_efficiency,На `weak-al/` LE BADGE@90% AGNews (n=300)?,"160/120 ≈ 1.33 — низько, бо low-budget. Перевага розкривається при n_max=5000.",medium
+34,bootstrap_ci,Bootstrap principle?,Resample with replacement → statistic on each resample → distribution апроксимує true distribution.,medium
+34,bootstrap_ci,Bootstrap CI percentile method?,"`CI = [quantile(α/2), quantile(1-α/2)]` of bootstrap statistics.",medium
+34,bootstrap_ci,`B` для AL paper?,`B = 1000` (standard).,medium
+34,bootstrap_ci,BCa correction — коли?,Для skewed bootstrap distributions; `scipy.stats.bootstrap(method='BCa')`.,medium
+34,bootstrap_ci,Парна різниця або окремі CI?,"Парна різниця (eliminates seed effect, tighter CI).",medium
+34,bootstrap_ci,CI shrinks rate?,`O(1/√n)` — half-width ~ `1.96 · std / √n`.,medium
+34,bootstrap_ci,Мінімум seeds для bootstrap?,3. Менше — неможливо (resample = identical).,medium
+34,bootstrap_ci,"""CI не містить 0"" — інтерпретація?",Різниця статистично значуща при α=0.05.,medium
+34,bootstrap_ci,Bootstrap CI on learning curve?,Point-wise: для кожної точки t resample → quantiles → shaded fill_between.,medium
+34,bootstrap_ci,Бібліотека SciPy для bootstrap?,"`scipy.stats.bootstrap`, method='percentile' or 'BCa'.",medium
+34,bootstrap_ci,Bootstrap на дискретну LE — проблема?,LE — дискретна функція; bootstrap може дати empty intervals → smooth curve перед обчисленням.,medium
+35,paired_t_test,Paired t-test formula?,"`t = mean(d) / (std(d)/√n)`, `df = n-1`, `d_i = A_i - B_i`.",medium
+35,paired_t_test,Чому paired в AL?,Same seeds для усіх strategies → eliminates seed-effect → tighter test.,medium
+35,paired_t_test,H0 paired t-test?,`E[d] = 0`. H1: `E[d] ≠ 0` (two-sided).,medium
+35,paired_t_test,Multiple comparisons problem?,K tests at α each → FWER inflates до `1-(1-α)^K`.,medium
+35,paired_t_test,"FWER при K=10, α=0.05?",`≈ 40%` — без correction.,medium
+35,paired_t_test,Bonferroni correction?,"`α_corrected = α/K`. Conservative, robust, low power.",medium
+35,paired_t_test,Holm correction?,"Sequential: `p_(i) < α/(K-i+1)`. Uniform більш powerful than Bonferroni, same FWER guarantee.",medium
+35,paired_t_test,BH/FDR correction?,Controls false discovery rate. Most powerful; weaker guarantee.,medium
+35,paired_t_test,Скільки seeds мінімум for t-test?,3 — technically; 5-10 — practical (df>2 → reasonable power).,medium
+35,paired_t_test,SciPy функція?,"`scipy.stats.ttest_rel(a, b)`.",medium
+35,paired_t_test,Bootstrap CI vs t-test — equivalent?,Корельовані: parametric (t) vs non-parametric (bootstrap). Both valid; bootstrap robust до non-normality.,medium
+37,medallion_architecture,Що таке Medallion architecture?,4 шари даних з зростаючою якістю: Bronze (raw) → Silver (cleaned) → ML (MLflow) → Gold (agg).,medium
+37,medallion_architecture,Принцип Bronze?,"Raw, immutable, append-only. Жодних трансформацій.",medium
+37,medallion_architecture,Принцип Silver?,"Cleaned, deduplicated, with features; містить AL-стан.",medium
+37,medallion_architecture,Принцип ML?,MLflow Experiments/Runs + Feature Store + Model Registry + Batch Inference.,medium
+37,medallion_architecture,Принцип Gold?,"Бізнес-агрегати + PhD-таблиці (`al_learning_curve`, `al_efficiency_summary`).",medium
+37,medallion_architecture,Де живе AL у Medallion?,"У Silver-ML interface: змінює `labeled_pool`/`unlabeled_pool`, не торкає Bronze/Gold.",medium
+37,medallion_architecture,Які 4 mutable Silver-таблиці?,"`labeled_pool`, `unlabeled_pool`, `al_query_batch`, `al_iteration_log`.",medium
+37,medallion_architecture,Які 3 immutable Silver-таблиці?,"`cleaned_reviews`, `review_embeddings`, `test_set`.",medium
+37,medallion_architecture,Чому Bronze immutable для PhD?,"Reproducibility: VERSION AS OF 0 завжди дасть raw датасет, з якого починав.",medium
+37,medallion_architecture,Що дає Time Travel у Medallion?,Відтворити стан Silver на будь-яку AL-ітерацію через `VERSION AS OF n`.,medium
+37,medallion_architecture,Замінити BADGE на BALD — що перебудовувати?,Жодну Bronze/Silver-immutable; тільки нові MLflow runs + новий `al_iteration_log`.,medium
+37,medallion_architecture,Як lineage допомагає reproducibility?,"Графовий доказ ""звідки кожна модель отримала дані"" — defense-критичний слайд.",medium
+37,medallion_architecture,Файл архітектури?,`databricks-final/02_architecture.md`.,medium
+37,medallion_architecture,SVG-діаграма Medallion?,`databricks-final/diagrams/00-overview.svg`.,medium
+38,delta_lake,Що таке Delta Lake?,ACID-транзакції поверх parquet через transaction log у `_delta_log/`.,medium
+38,delta_lake,4 властивості ACID?,"Atomicity, Consistency, Isolation, Durability.",medium
+38,delta_lake,Де зберігається transaction log?,У директорії `_delta_log/` поряд з parquet-файлами таблиці.,medium
+38,delta_lake,Формат файлів логу?,"JSON: `00000000000000000000.json`, `00000000000000000001.json`, ... + checkpoint parquet кожні ~10 версій.",medium
+38,delta_lake,4 типи дій у логу?,"`add`, `remove`, `metaData`, `commitInfo`.",medium
+38,delta_lake,Time Travel — синтаксис?,`SELECT * FROM table VERSION AS OF n` або `TIMESTAMP AS OF ts`.,medium
+38,delta_lake,Default VACUUM retention?,7 днів (168 годин).,medium
+38,delta_lake,Безпечний retention для PhD?,365 днів = 8760 годин.,medium
+38,delta_lake,Команда зміни retention?,`ALTER TABLE ... SET TBLPROPERTIES ('delta.deletedFileRetentionDuration' = 'interval 365 days')`.,medium
+38,delta_lake,Команда audit history?,`DESCRIBE HISTORY table_name`.,medium
+38,delta_lake,MERGE INTO — навіщо у AL?,Атомарне додавання лейблів з idempotency через `ON review_id WHEN NOT MATCHED INSERT`.,medium
+38,delta_lake,Change Data Feed — навіщо?,"Читати **тільки зміни** між версіями через `table_changes(table, v1, v2)`.",medium
+38,delta_lake,OPTIMIZE — що робить?,Bin-packing маленьких parquet-ів у більші для performance.,medium
+38,delta_lake,ZORDER BY — що це?,Multi-dimensional clustering для швидкого filter (replaced by Liquid Clustering у DBR 13.3+).,medium
+38,delta_lake,Schema evolution — як увімкнути?,"`option(""cloudFiles.schemaEvolutionMode"", ""addNewColumns"")` у Auto Loader.",medium
+38,delta_lake,Файл архітектури з Delta-фічами?,"`databricks-final/02_architecture.md` — секція ""Delta Lake — Ключові можливості"".",medium
+39,unity_catalog,Що таке Unity Catalog?,Centralized governance для Databricks: tables + ACL + lineage + secrets через 3-level namespace.,medium
+39,unity_catalog,3-level namespace UC?,"`catalog.schema.table`, e.g. `phd_imdb.silver.labeled_pool`.",medium
+39,unity_catalog,2-level namespace (legacy)?,"Hive Metastore: `database.table`. Workspace-scoped, без auto-lineage.",medium
+39,unity_catalog,3 privilege levels у UC?,"`USAGE` (знати/заходити), `SELECT` (читати), `MODIFY` (писати).",medium
+39,unity_catalog,Managed table?,UC керує metadata + storage; DROP видаляє все.,medium
+39,unity_catalog,External table?,UC керує metadata; storage у вказаному `LOCATION`. DROP видаляє тільки metadata.,medium
+39,unity_catalog,Як отримати column-level lineage?,`SELECT * FROM system.access.column_lineage WHERE target_table_full_name = '...';`,medium
+39,unity_catalog,Secret scope створення?,`databricks secrets create-scope --scope phd_secrets; databricks secrets put-secret phd_secrets <key>`.,medium
+39,unity_catalog,Secret read у notebook?,"`dbutils.secrets.get(scope=""phd_secrets"", key=""kaggle_key"")`.",medium
+39,unity_catalog,Feature Store registration?,"`FeatureStoreClient().create_table(name='...', primary_keys=['review_id'], df=...)`.",medium
+39,unity_catalog,Delta Sharing — навіщо?,Share таблицю з зовнішнім recipient (інший університет) без копіювання.,medium
+39,unity_catalog,Чи має Community Edition UC?,НІ — потрібен Trial або Premium план.,medium
+39,unity_catalog,Файл UC design?,`databricks-final/03_unity-catalog-design.md`.,medium
+39,unity_catalog,Catalog нашого проєкту?,`phd_imdb`.,medium
+39,unity_catalog,4 schemas нашого проєкту?,"`bronze`, `silver`, `ml`, `gold`.",medium
+40,auto_loader,Що таке Auto Loader?,Databricks-native streaming source `cloudFiles` для incremental file ingestion.,medium
+40,auto_loader,5-рядковий приклад?,"`spark.readStream.format(""cloudFiles"").option(""cloudFiles.format"",""json"").option(""cloudFiles.schemaLocation"",""..."").load(""/path"")`.",medium
+40,auto_loader,2 механізми detection?,"Directory listing (default) + file notification (S3 SNS/SQS, ADLS Event Grid, GCS Pub/Sub).",medium
+40,auto_loader,Що містить checkpoint?,"`commits/`, `offsets/`, `sources/`, `_schemas/` — все потрібне для resuming і idempotency.",medium
+40,auto_loader,Idempotency mechanism?,Checkpoint пропускає вже-оброблені файли при restart; Delta `MERGE INTO ON id` додатково гарантує no duplicates.,medium
+40,auto_loader,4 schema evolution modes?,"`addNewColumns`, `failOnNewColumns`, `rescue`, `none`.",medium
+40,auto_loader,Default schema evolution?,`addNewColumns`.,medium
+40,auto_loader,`_rescued_data` — навіщо?,"Колонка JSON для значень з полями, що не вписуються у schema (audit без втрати).",medium
+40,auto_loader,Підтримувані формати?,"JSON, CSV, Parquet, Avro, ORC, binaryFile, text.",medium
+40,auto_loader,Тригер для batch run?,`trigger(availableNow=True)`.,medium
+40,auto_loader,Тригер для continuous?,"`trigger(processingTime=""X minutes"")`.",medium
+40,auto_loader,`mergeSchema=true` — навіщо?,Дозволити Delta write додавати нові колонки при schema evolution.,medium
+40,auto_loader,"Що відбувається, якщо видалити checkpoint?",Auto Loader re-process всіх файлів → можливі duplicates.,medium
+40,auto_loader,Quality expectations — як?,"`@dlt.expect_or_drop(""rule"", ""condition"")` у DLT або filter + 2 writes (clean / quarantine).",medium
+40,auto_loader,Файл-першоджерело?,`databricks-final/01_data-acquisition.md` + `02_architecture.md`.,medium
+42,review_stats_databricks,Що таке learning curve?,"Послідовність `(n_labeled, f1_macro)` після кожної AL-ітерації.",medium
+42,review_stats_databricks,AULC формула?,"`∫ f1(n) dn / (n_max - n_min)`, чисельно trapezoidal sum.",medium
+42,review_stats_databricks,AULC діапазон?,"`[0, 1]` для normalised.",medium
+42,review_stats_databricks,Trapezoidal rule?,`Σ (f1_i + f1_{i+1})/2 · Δn_i`.,medium
+42,review_stats_databricks,AULC залежить від n_max?,Так. Порівнюй ТІЛЬКИ при однаковому бюджеті.,medium
+42,review_stats_databricks,AULC vs final F1 — коли різниця максимальна?,"Швидкий ранній зріст + плато: AULC високий, final F1 — фінальна точка.",medium
+42,review_stats_databricks,Що потрібно поряд з AULC у paper?,Std через 3+ seeds + bootstrap CI + label efficiency.,medium
+42,review_stats_databricks,Файл реалізації?,`weak-al/src/weak_al/evaluation/metrics.py::compute_aulc()`.,medium
+42,review_stats_databricks,NumPy функція?,`np.trapezoid` (NumPy 2.0+; раніше `np.trapz`).,medium
+42,review_stats_databricks,AULC BADGE на AGNews n=300?,0.7904 — ≈ Random (0.7958).,medium
+42,review_stats_databricks,AULC BALD на AGNews?,0.5913 — катастрофічно low через дип ~40-80 labels.,medium
+42,review_stats_databricks,LE формула?,"`LE(strategy, τ) = labels_to_τ(Random) / labels_to_τ(strategy)`.",medium
+42,review_stats_databricks,Чому LE — money number?,"Пряма відповідь на practical claim: ""у N разів менше лейблів для target"".",medium
+42,review_stats_databricks,Як вибрати τ?,"Звітуй кілька (80%, 90%, 95%); cherry-pick одного — слабка позиція.",medium
+42,review_stats_databricks,LE@85% vs LE@95%?,Зазвичай LE@85% > LE@95% — виграш зменшується ближче до Full Supervised.,medium
+42,review_stats_databricks,"""10× label efficiency"" — що це?",Strategy досягає τ at 10× менше лейблів. Strong PhD claim.,medium
+42,review_stats_databricks,LE без CI — ризик?,"Single seed → reviewer ""lucky seed?"" → defense fail.",medium
+42,review_stats_databricks,Якщо strategy НЕ досягає τ?,"`LE = 0` або ""DNR"" (Did Not Reach).",medium
+42,review_stats_databricks,LE > 1 при final F1 < Random?,Можливо при plateau behaviour. Звітуй обидва.,medium
+42,review_stats_databricks,LE vs AULC — interchangeable?,"Ні, корельовані але різні. LE — пряма ""save labels""; AULC — інтегральна якість.",medium
+42,review_stats_databricks,На `databricks-final` гіпотеза LE BADGE@90% IMDb?,≈ 10× over Random.,medium
+42,review_stats_databricks,Bootstrap principle?,Resample with replacement → statistic на кожному resample → distribution.,medium
+42,review_stats_databricks,Percentile method CI?,"`[quantile(α/2), quantile(1-α/2)]` of bootstrap statistics.",medium
+42,review_stats_databricks,`B` для AL paper?,`B = 1000` standard.,medium
+42,review_stats_databricks,Коли BCa correction?,Skewed distributions; `scipy.stats.bootstrap(method='BCa')`.,medium
+42,review_stats_databricks,Парна різниця або окремі CI?,"Парна — eliminates seed effect, tighter.",medium
+42,review_stats_databricks,CI shrinks rate?,`O(1/√n)` — half-width ~ `1.96·std/√n`.,medium
+42,review_stats_databricks,Мінімум seeds для bootstrap?,3 — technically; 5-10 — practical.,medium
+42,review_stats_databricks,CI не містить 0 — означає?,Різниця статистично значуща при α=0.05.,medium
+42,review_stats_databricks,SciPy функція?,`scipy.stats.bootstrap`.,medium
+42,review_stats_databricks,Paired t-test formula?,"`t = mean(d) / (std(d)/√n)`, `df = n-1`.",medium
+42,review_stats_databricks,Чому paired в AL?,Same seeds для усіх strategies → eliminates seed-effect → tighter test.,medium
+42,review_stats_databricks,H0 paired t-test?,`E[d] = 0`. H1: `E[d] ≠ 0`.,medium
+42,review_stats_databricks,Multiple comparisons problem?,K tests at α → FWER inflates до `1-(1-α)^K`.,medium
+42,review_stats_databricks,"FWER при K=10, α=0.05?",`≈ 40%` — без correction.,medium
+42,review_stats_databricks,Bonferroni?,"`α_corrected = α/K`. Conservative, robust, low power.",medium
+42,review_stats_databricks,Holm?,"Sequential `p_(i) < α/(K-i+1)`. Same FWER, more power.",medium
+42,review_stats_databricks,BH/FDR?,"Controls false discovery rate. Most power, weaker guarantee.",medium
+42,review_stats_databricks,SciPy функція?,"`scipy.stats.ttest_rel(a, b)`.",medium
+42,review_stats_databricks,Фінальна таблиця Days 32-35 — які колонки?,"Strategy, AULC, LE@90%, p-value vs Random (raw), p-adj (Bonferroni), Significant.",medium
+42,review_stats_databricks,Які 3 слайди results section?,"(1) Main Comparison Table, (2) Learning Curves з CI bands, (3) Stopping Criteria Analysis.",medium
+42,review_stats_databricks,Plateau detection algorithm?,"F1 не зростає на ≥ θ за k послідовних ітерацій (e.g., θ=0.003, k=3).",medium
+42,review_stats_databricks,BADGE plateau на AGNews?,~180 labels (vs Random 200 — 20 labels saved).,medium
+42,review_stats_databricks,"Що значить ""значущий при p<0.00625""?",Bonferroni at K=8 strategies: `α/8 = 0.00625`. Reject H0 only якщо raw p < 0.00625.,medium
+42,review_stats_databricks,Critical caveat `nb_comparison_executed.ipynb`?,Тільки 1 seed → significance untested. Re-run з 3 seeds для proper claims.,medium
+42,review_stats_databricks,4 шари Medallion?,Bronze (raw) → Silver (cleaned + AL) → ML (MLflow) → Gold (agg + PhD).,medium
+42,review_stats_databricks,Принцип Bronze?,"Raw, immutable, append-only. Жодних трансформацій.",medium
+42,review_stats_databricks,4 mutable Silver-таблиці?,"`labeled_pool`, `unlabeled_pool`, `al_query_batch`, `al_iteration_log`.",medium
+42,review_stats_databricks,3 immutable Silver-таблиці?,"`cleaned_reviews`, `review_embeddings`, `test_set`.",medium
+42,review_stats_databricks,Де живе AL?,У Silver-ML interface (мутує 4 silver-таблиці).,medium
+42,review_stats_databricks,Замінити BADGE на BALD — що перебудовувати?,Жодну Bronze/Silver-immutable; тільки нові MLflow runs.,medium
+42,review_stats_databricks,PhD-таблиці у Gold?,"`al_learning_curve`, `al_efficiency_summary`.",medium
+42,review_stats_databricks,Delta Lake = ?,ACID-транзакції поверх parquet через transaction log у `_delta_log/`.,medium
+42,review_stats_databricks,4 властивості ACID?,"Atomicity, Consistency, Isolation, Durability.",medium
+42,review_stats_databricks,Time Travel — синтаксис?,`VERSION AS OF n` або `TIMESTAMP AS OF ts`.,medium
+42,review_stats_databricks,Default VACUUM retention?,7 днів (168 годин).,medium
+42,review_stats_databricks,Безпечний retention для PhD?,365 днів (8760 годин).,medium
+42,review_stats_databricks,MERGE INTO у AL?,Атомарне додавання лейблів через `ON review_id WHEN NOT MATCHED INSERT`.,medium
+42,review_stats_databricks,Change Data Feed?,"Читати тільки зміни між версіями через `table_changes(table, v1, v2)`.",medium
+42,review_stats_databricks,"Що відбудеться, якщо видалити `_delta_log/`?",Таблиця **мертва** — лог = єдине джерело істини.,medium
+42,review_stats_databricks,3-level namespace?,"`catalog.schema.table`, e.g. `phd_imdb.silver.labeled_pool`.",medium
+42,review_stats_databricks,3 privilege levels?,"`USAGE`, `SELECT`, `MODIFY`.",medium
+42,review_stats_databricks,Managed vs External?,"Managed: UC керує всім (metadata + storage). External: тільки metadata, файли у `LOCATION`.",medium
+42,review_stats_databricks,Auto-lineage query?,`SELECT * FROM system.access.column_lineage WHERE target_table_full_name='...'`.,medium
+42,review_stats_databricks,Secret scope create?,`databricks secrets create-scope --scope phd_secrets`.,medium
+42,review_stats_databricks,Чи має Community Edition UC?,НІ — потрібен Trial або Premium.,medium
+42,review_stats_databricks,Delta Sharing — навіщо?,Share таблицю з зовнішнім recipient без копіювання.,medium
+42,review_stats_databricks,Auto Loader = ?,Streaming source `cloudFiles` для incremental file ingestion з checkpoint.,medium
+42,review_stats_databricks,2 механізми detection?,Directory listing (default) + file notification (cloud events).,medium
+42,review_stats_databricks,4 schema evolution modes?,"`addNewColumns` (default), `failOnNewColumns`, `rescue`, `none`.",medium
+42,review_stats_databricks,Idempotency?,Checkpoint пропускає вже-оброблені файли при restart.,medium
+42,review_stats_databricks,`_rescued_data` — навіщо?,Колонка JSON для значень з unexpected полями (audit без втрати).,medium
+42,review_stats_databricks,Тригер для batch?,`trigger(availableNow=True)`.,medium
+42,review_stats_databricks,Quarantine pattern?,Інvalid рядки → `bronze.quarantine`; не блокують pipeline.,medium
+42,review_stats_databricks,Скільки SQL tables у `phd_imdb`?,16 (4 bronze + 7 silver + 5 gold) + ML schema.,medium
+42,review_stats_databricks,Найбільша таблиця?,`bronze.raw_reviews` (~50K → 500K → 8.7M scale).,medium
+42,review_stats_databricks,Partitioning `bronze.raw_reviews`?,`review_date` (monthly).,medium
+42,review_stats_databricks,Куди AL пише?,"`labeled_pool` (MERGE), `unlabeled_pool` (DELETE), `al_query_batch` (OVERWRITE), `al_iteration_log` (APPEND).",medium
+42,review_stats_databricks,Money tables PhD?,`gold.al_learning_curve` (curves) + `gold.al_efficiency_summary` (Table 1).,medium
+42,review_stats_databricks,Чому test_set immutable critical?,"Тестова метрика fair (інакше ""shifted test"" defense-killer).",medium
+43,feature_store,Що таке Databricks Feature Store?,"Реєстр ML-фічей з PK lookup, metadata, lineage поверх Delta Lake.",medium
+43,feature_store,"Чому Feature Store, а не звичайна Delta?",Discoverability + lineage + point-in-time + online integration.,medium
+43,feature_store,Offline vs Online Store?,"Offline = Delta (batch, наш PhD); Online = Redis (real-time serving, не для PhD).",medium
+43,feature_store,Як називається наша feature table?,`phd_imdb.silver.review_embeddings`.,medium
+43,feature_store,Primary key?,`review_id` (FK на `silver.cleaned_reviews`).,medium
+43,feature_store,Розмірність embedding?,768 (SBERT `all-mpnet-base-v2`).,medium
+43,feature_store,5 ключових API?,"`create_table`, `write_table`, `read_table`, `create_training_set` + `FeatureLookup`, `log_model`.",medium
+43,feature_store,Як AL читає features для training?,"`fe.create_training_set(df, [FeatureLookup(...)], label).load_df()`.",medium
+43,feature_store,"Чому `fe.log_model`, а не звичайний MLflow?",Автоматичне прив'язує training_set до моделі у lineage.,medium
+43,feature_store,Idempotency check?,`count(embeddings) == count(cleaned_reviews)` → skip generation.,medium
+43,feature_store,Скільки часу заощаджує FS на повному експерименті?,~66 годин GPU (132 → 1 generation).,medium
+43,feature_store,Tags обов'язкові?,"`model_version` (`""all-mpnet-base-v2""`) + `dim` — для defense reproducibility.",medium
+43,feature_store,"`mode=""merge""` vs `""overwrite""`?",Merge = idempotent (нові PK додаються); Overwrite = губить історію.,medium
+43,feature_store,Storage у нашому проєкті?,Delta Lake + Liquid Clustering by `review_id`.,medium
+43,feature_store,Файл архітектури?,"`databricks-final/02_architecture.md`, section ""Feature Store"" (рядки 177-183).",medium
+44,mlflow,Що таке MLflow?,Open-source platform для experiment tracking + model registry. Стандарт ML reproducibility.,medium
+44,mlflow,3 компоненти MLflow?,Tracking (runs) + Models (formatted artefacts) + Registry (lifecycle).,medium
+44,mlflow,Experiment vs Run?,Experiment = група runs (одна стратегія); Run = одна ітерація (один експеримент в експерименті).,medium
+44,mlflow,Convention для PhD?,`imdb_al_sentiment_{strategy}` як experiment name; run per iteration.,medium
+44,mlflow,Що логуєш у Run?,"params, metrics, artifacts, tags, model.",medium
+44,mlflow,Params vs metrics?,"Params immutable, log один раз; metrics versioned by `step`.",medium
+44,mlflow,Чому `step=iteration`?,Для learning curve UI — без нього всі точки злипаються в одну.,medium
+44,mlflow,Auto-logging для DistilBERT?,`mlflow.transformers.autolog()` або `mlflow.pytorch.autolog()`.,medium
+44,mlflow,Що таке model signature?,"Input/output schema для serving (`infer_signature(X, y_pred)`).",medium
+44,mlflow,Registry stages (DBR 14.3 LTS)?,None → Staging → Production → Archived.,medium
+44,mlflow,Реєструвати модель — як?,"`log_model(..., registered_model_name=""phd_imdb_sentiment_badge"")`.",medium
+44,mlflow,Як знайти топ-3 runs?,"`mlflow.search_runs(filter_string=..., order_by=[""metrics.aulc DESC""], max_results=3)`.",medium
+44,mlflow,MLflow + Delta = ?,"Reproducibility pair: MLflow tracks params, Delta tracks data state via Time Travel.",medium
+44,mlflow,Expected runs у PhD?,~198 (3 страт × 22 iter × 3 seed).,medium
+44,mlflow,Файл архітектури MLflow?,`databricks-final/02_architecture.md` рядки 150-183.,medium
+45,databricks_workflows,Що таке Databricks Workflows?,Native orchestration platform; Job = DAG of Tasks; alternative до Airflow.,medium
+45,databricks_workflows,Job vs Task?,Job = DAG (workflow); Task = одна execution unit (notebook/python/SQL).,medium
+45,databricks_workflows,3 Workflows у нашому PhD?,"`phd_imdb_setup`, `phd_imdb_al_experiment`, `phd_imdb_maintenance`.",medium
+45,databricks_workflows,Скільки tasks у `phd_imdb_al_experiment`?,~25: bootstrap + 22 iterations + promote + inference + aggregation.,medium
+45,databricks_workflows,Job cluster vs All-purpose?,"Job cluster = ephemeral (cheap batch), All-purpose = persistent (share, fast).",medium
+45,databricks_workflows,Як передати params у Task?,"Widgets: `dbutils.widgets.get(""strategy"")` у notebook.",medium
+45,databricks_workflows,Early stopping в AL?,"`dbutils.notebook.exit(""STOP_SIGNAL"")` → Workflow skip останніх iterations.",medium
+45,databricks_workflows,Retry policy?,"max 3, exponential backoff (60s → 120s → 240s).",medium
+45,databricks_workflows,Idempotency приклад?,`IF count(embeddings) == count(cleaned) → SKIP` у silver_embeddings task.,medium
+45,databricks_workflows,Workflows vs Airflow — чому Workflows?,"Native, no extra infrastructure, integrates з MLflow/Delta.",medium
+45,databricks_workflows,Variant A vs B (3 стратегії)?,"A (sequential) — для PhD: cheaper, debuggable. B (parallel) — швидше, складніше.",medium
+45,databricks_workflows,Чому VACUUM RETAIN ≥ 168h?,Захист Time Travel для попередніх AL iterations (Day 38).,medium
+45,databricks_workflows,Cost monitoring?,Databricks tracks DBUs per Job/Task у UI.,medium
+45,databricks_workflows,Файл orchestration?,`databricks-final/07_orchestration.md`.,medium
+45,databricks_workflows,Скільки годин на один experiment?,~10-12 годин на стратегію (3 стратегії × 10-12 = ~30-36 год total).,medium
+46,cluster_configs,GPU для якої фази AL?,Training DistilBERT + SBERT generation.,medium
+46,cluster_configs,CPU для якої фази AL?,"Cleaning, scoring, batch inference at scale, aggregations.",medium
+46,cluster_configs,Який GPU для PhD?,g4dn.2xlarge (T4 16GB) — sweet spot для DistilBERT.,medium
+46,cluster_configs,DistilBERT training T4 vs CPU 8c?,"T4: 5 хв ($0.17); CPU: 45 хв ($0.75). GPU 9× швидше, 1.7× дорожче/год.",medium
+46,cluster_configs,Single-node vs multi-node?,Single = GPU training; Multi = inference/aggregations через Spark workers.,medium
+46,cluster_configs,Spot instances знижка?,70-80% від on-demand.,medium
+46,cluster_configs,Spot для AL training?,YES — MLflow checkpoint per iteration рятує.,medium
+46,cluster_configs,Cluster Pool?,Pre-warmed idle pool; job cluster з пулу за 30s замість 3-5min.,medium
+46,cluster_configs,TRANSFORMERS_CACHE — куди?,`/dbfs/ml/transformers_cache` — інакше redundant downloads.,medium
+46,cluster_configs,Без cache скільки втрачено?,~23.7 GB redundant + ~22 min на 22 iterations.,medium
+46,cluster_configs,DBR version у нашому проєкті?,14.3 LTS (ML) — 2 роки support.,medium
+46,cluster_configs,Auto-scaling tradeoff?,Cold start 1-2min vs cost savings; не для short tasks.,medium
+46,cluster_configs,Job cluster vs All-purpose?,"Job = ephemeral (cheap batch); All-purpose = persistent (share, idle cost).",medium
+46,cluster_configs,Inference 500K на single GPU?,NO — memory-bound. CPU autoscaling 4-16 workers виграє.,medium
+46,cluster_configs,Cost per AL iteration?,~$1.33 (40 min GPU × $2/год).,medium
+46,cluster_configs,Total cost PhD experiment?,~$99 (Stanford 50K) до ~$112 (Kaggle 500K).,medium
+48,modern_al_frontiers,Що таке LLM-as-oracle?,Використання GPT-4/Claude як annotator замість людини; Bansal & Sharma 2024 — central paper.,medium
+48,modern_al_frontiers,Central finding Bansal & Sharma 2024?,"GPT-4 ≥ human accuracy на простих задачах (94-96%), 100-1000× дешевше ($50 vs $5K).",medium
+48,modern_al_frontiers,Cost GPT-4o-mini для 50K labels?,~$5-10 (vs human $5K-25K).,medium
+48,modern_al_frontiers,Що таке Contrastive AL?,Uncertainty score через embedding variance K augmentations; високий std → query.,medium
+48,modern_al_frontiers,3 augmentations для тексту?,"Back-translation, paraphrase (T5), synonym replacement, random deletion.",medium
+48,modern_al_frontiers,Чому Contrastive AL не потребує calibration?,"Score base на augmentation invariance, не на model probabilities.",medium
+48,modern_al_frontiers,Що таке Prompt-based AL?,AL вибирає which examples put у prompt for in-context learning (LLM frozen).,medium
+48,modern_al_frontiers,Найкращий метод для Prompt-AL?,Similarity (k-NN to test query) + diversity (k-means) hybrid.,medium
+48,modern_al_frontiers,Чому uncertainty fails для Prompt-AL?,LLM probabilities calibrated differently; raw probs misleading.,medium
+48,modern_al_frontiers,Що таке Foundation Model AL?,Frozen embedding extractor (RoBERTa-large/CLIP) + small head (LR/MLP); AL на embeddings.,medium
+48,modern_al_frontiers,Frozen vs fine-tuning на 500 labels?,Frozen + LR часто 88-92%; fine-tuning DistilBERT часто 85-87% (overfitting risk).,medium
+48,modern_al_frontiers,State-of-the-art 2024 для text AL?,BADGE + Contrastive hybrid (Yuan et al. 2024).,medium
+48,modern_al_frontiers,Як аргументувати simulated oracle vs GPT-4?,"""Controlled-environment fair comparison; LLM-oracle ⇒ confounding variables (API drift)"".",medium
+48,modern_al_frontiers,3 reproducibility issues GPT-4-oracle?,"Non-determinism, API version drift, rate-limit race conditions; fix через caching layer.",medium
+48,modern_al_frontiers,Fundamental difference Classical AL vs Prompt-AL?,Classical: train set selection (gradient update); Prompt: prompt context selection (frozen model).,medium
+48,modern_al_frontiers,Чому PhD не зобов'язаний реалізовувати frontiers?,"Scope: AL methodology study, не representation learning; reviewer wants **позицію**, не implementation.",medium
+48,modern_al_frontiers,Cold-start AL hybrid 2024?,ICL pseudo-labels на pool → classical AL з confidence-weighted training.,medium
+48,modern_al_frontiers,Cost paradigm shift class. → modern AL?,"Classical: ""labels save"". Modern: ""API calls save"".",medium
+49,phd_contribution,Contribution vs description?,"Contribution — нове + quantified + scoped + bounded; description — narrative ""що я робив"".",medium
+49,phd_contribution,5 елементів contribution?,"Артефакт, novelty (vs related work), quantified delta, scope, limitations.",medium
+49,phd_contribution,Тип твого PhD?,"Empirical + System (E+S); не Theoretical, не Methodological-heavy.",medium
+49,phd_contribution,Скільки contributions sweet spot?,3-5; менше — undervalued; більше — diluted.,medium
+49,phd_contribution,Headline result template?,"""We [verb] [artifact] [quantified delta], demonstrating [finding] under [constraints].""",medium
+49,phd_contribution,5 червоних прапорців overclaim?,"Universal, state-of-the-art, outperforms, novel, production-ready (без caveat).",medium
+49,phd_contribution,Quantified delta example #1?,"""8.5× label efficiency at 90% F1"" (не ""significant improvement"").",medium
+49,phd_contribution,Quantified delta example #2?,"""$60-99 USD"" (не ""cheap"").",medium
+49,phd_contribution,Quantified delta example #3?,"""Bit-by-bit reproducible via VERSION AS OF"" (не ""reproducible"").",medium
+49,phd_contribution,Limitations = ?,"Scope boundaries твоїх valid claims, не ""що не вдалось"".",medium
+49,phd_contribution,4 limitations типові?,"Dataset scope, single fine-tune paradigm, simulated oracle, seed count.",medium
+49,phd_contribution,30-second speech містить?,"3 contributions × 1 sentence each, з quantified numbers, recited verbatim.",medium
+49,phd_contribution,Contribution 1 (твій)?,"First fair empirical comparison 5 AL strategies на 3-class IMDb sentiment, BADGE 8.5× LE@90%.",medium
+49,phd_contribution,Contribution 2 (твій)?,"Databricks reference implementation, 2 weeks → 4 hours, bit-by-bit reproducible.",medium
+49,phd_contribution,Contribution 3 (твій)?,"Simulated oracle methodology as controlled baseline, complementing LLM-oracle (2024 frontier).",medium
+49,phd_contribution,Related work positioning rule?,"Cite precedent → differentiate (what same, what new) → quantify delta.",medium
+49,phd_contribution,"Test для ""is this contribution?""?","Якщо ""X has been done by Y"" — replication, не contribution.",medium
+49,phd_contribution,Most common reviewer-question?,"""What's novel? This is just standard AL."" → STAR-format відповідь у 30 секунд.",medium
+50,paper_stats_presentation,Reading order paper'у reviewer?,Abstract → main figure (30s) → main table → intro → methods.,medium
+50,paper_stats_presentation,Standard AL figure format?,"2×2 grid, 4 datasets, learning curves з 95% CI bands.",medium
+50,paper_stats_presentation,Кольор Random?,Gray `#7f7f7f` — baseline neutral.,medium
+50,paper_stats_presentation,Кольор BADGE?,Purple `#9467bd` (or red `#d62728`) — distinctive.,medium
+50,paper_stats_presentation,X-axis linear чи log для AL?,Linear для ≤10K labels (наш PhD). Log для 10²-10⁵ range.,medium
+50,paper_stats_presentation,Y-axis zoom convention?,"Zoomed (e.g., 0.75-0.95) показує separation; не full [0,1].",medium
+50,paper_stats_presentation,CI band computation?,Point-wise bootstrap B=1000 на кожній x-точці з 3+ seeds.,medium
+50,paper_stats_presentation,`fill_between` alpha для CI band?,0.15-0.25 — semi-transparent для visibility без obscuring lines.,medium
+50,paper_stats_presentation,Significance marker `***`?,p < 0.001,medium
+50,paper_stats_presentation,Bonferroni note у caption?,"""K=N comparisons, α_corrected = α/K threshold"".",medium
+50,paper_stats_presentation,Booktabs style?,"Top/middle/bottom horizontal lines only, no vertical.",medium
+50,paper_stats_presentation,Sort Table 1 by?,AULC descending — best first.,medium
+50,paper_stats_presentation,Bold у table?,Best value per column — at-a-glance signal.,medium
+50,paper_stats_presentation,Headline figure має скільки curves?,≤5 (більше — visual noise).,medium
+50,paper_stats_presentation,6 properties perfect figure?,"One story, ≤5 curves, distinct colors, CI bands, annotations, print-safe.",medium
+50,paper_stats_presentation,Alt-text для accessibility?,Long caption standalone — reviewer reads figure без context.,medium
+50,paper_stats_presentation,Marker shape per strategy?,Random: none; Margin: circle; Entropy: square; CoreSet: inv-triangle; BADGE: diamond.,medium
+50,paper_stats_presentation,AULC ± std чи AULC + CI?,AULC ± std для concise; CI 95% explicit для rigor. Обидва OK.,medium
+51,reproducibility_pytorch,Чи достатньо `torch.manual_seed(42)`?,"Ні. Потрібно 6+ flags (PYTHONHASHSEED, CUBLAS_WORKSPACE_CONFIG, cudnn flags, use_deterministic_algorithms).",medium
+51,reproducibility_pytorch,3 Python-RNGs які треба seed?,"`random.seed(42)`, `np.random.seed(42)`, `torch.manual_seed(42)`.",medium
+51,reproducibility_pytorch,Що робить `PYTHONHASHSEED=0`?,"Fix Python hash seed → `set()`, `dict()` order consistent across runs.",medium
+51,reproducibility_pytorch,Що робить `CUBLAS_WORKSPACE_CONFIG=:4096:8`?,Forces cuBLAS deterministic workspace; required для `use_deterministic_algorithms` на CUDA 10.2+.,medium
+51,reproducibility_pytorch,`cudnn.deterministic=True` — що?,cuDNN використовує deterministic convolution algorithm (slower).,medium
+51,reproducibility_pytorch,`cudnn.benchmark=False` — що?,Disable cuDNN algorithm autotuning по input size.,medium
+51,reproducibility_pytorch,`torch.use_deterministic_algorithms(True)` — що?,Force deterministic CUDA kernels; raises error якщо op has no det. version.,medium
+51,reproducibility_pytorch,Slowdown determinism setup?,~5-10% per training step.,medium
+51,reproducibility_pytorch,Total slowdown PhD experiment?,~30-40 хв extra на 23 iter × 3 strategies × 3 seeds.,medium
+51,reproducibility_pytorch,Чому single-GPU для repro?,"Multi-GPU: atomic ops, all-reduce order, gradient acc — все non-deterministic.",medium
+51,reproducibility_pytorch,Без determinism AULC variance?,0.001-0.005 між runs з same seed — small but breaks bootstrap CI.,medium
+51,reproducibility_pytorch,`torch.cuda.manual_seed_all`?,"Seed CUDA RNG на ВСІХ GPUs (subset of `manual_seed`, explicit safer).",medium
+51,reproducibility_pytorch,Multi-worker DataLoader fix?,`worker_init_fn` що seeds кожний worker; або `num_workers=0`.,medium
+51,reproducibility_pytorch,AMP (FP16) і determinism?,AMP non-deterministic; disable для repro runs (autocast(enabled=False)).,medium
+51,reproducibility_pytorch,Reviewer 5-min reproducibility check?,Pull repo → install requirements.txt → restore Delta VERSION → re-run iter → compare to MLflow.,medium
+51,reproducibility_pytorch,Скільки рядків `set_deterministic`?,"~15 lines: env vars, 3 RNGs, 4 CUDA flags.",medium
+51,reproducibility_pytorch,CUDA version pinning — навіщо?,Different cuBLAS = different reduction kernels = different output bits.,medium
+51,reproducibility_pytorch,Defense слайд reproducibility?,"""5-min reviewer check"" workflow + 18-item checklist (Day 47).",medium
+52,review_pre_defense,Що таке Feature Store?,"Реєстр ML-features з PK lookup, lineage, metadata поверх Delta.",medium
+52,review_pre_defense,Наша feature table?,"`phd_imdb.silver.review_embeddings`, PK `review_id`, 768-dim.",medium
+52,review_pre_defense,Tag `model_version`?,"`""all-mpnet-base-v2""` — для defense reproducibility.",medium
+52,review_pre_defense,`fe.log_model(training_set=...)`?,Авто-прив'язує модель → features у lineage.,medium
+52,review_pre_defense,Idempotency check FS?,`count(embeddings) == count(cleaned_reviews)` → SKIP.,medium
+52,review_pre_defense,Скільки часу FS заощаджує?,~66 годин GPU (132 → 1 generation).,medium
+52,review_pre_defense,"mode=""merge"" vs ""overwrite""?",merge — idempotent додавання; overwrite — губить історію.,medium
+52,review_pre_defense,3 компоненти MLflow?,Tracking + Models + Registry.,medium
+52,review_pre_defense,Convention experiment name?,`imdb_al_sentiment_{strategy}`.,medium
+52,review_pre_defense,Чому `step=iteration` критично?,Без нього всі точки злипаються в одну у learning curve UI.,medium
+52,review_pre_defense,Min 6 params на AL run?,"`strategy, iteration, seed, num_labeled, learning_rate, model_name`.",medium
+52,review_pre_defense,Registry stages (DBR 14.3)?,None → Staging → Production → Archived.,medium
+52,review_pre_defense,Скільки runs у PhD?,~198 (3 strategies × 22 iter × 3 seed).,medium
+52,review_pre_defense,`search_runs` для top-3?,"`mlflow.search_runs(filter_string=..., order_by=[""metrics.aulc DESC""], max_results=3)`.",medium
+52,review_pre_defense,MLflow + Delta = ?,Reproducibility pair: MLflow params + Delta Time Travel state.,medium
+52,review_pre_defense,Job vs Task?,Job = DAG; Task = одна execution unit.,medium
+52,review_pre_defense,3 Workflows у нашому PhD?,"`phd_imdb_setup`, `phd_imdb_al_experiment`, `phd_imdb_maintenance`.",medium
+52,review_pre_defense,Tasks у al_experiment?,~25: bootstrap + 22 iter + promote + inference + aggregation.,medium
+52,review_pre_defense,Як передати params?,"Widgets: `dbutils.widgets.get(""strategy"")`.",medium
+52,review_pre_defense,Early stopping?,"`dbutils.notebook.exit(""STOP_SIGNAL"")`.",medium
+52,review_pre_defense,Retry policy?,"max 3, exponential backoff 60s → 120s → 240s.",medium
+52,review_pre_defense,Чому Workflows над Airflow?,"Native, no extra infra, intеgrates з MLflow/Delta.",medium
+52,review_pre_defense,GPU для якої фази?,Training DistilBERT + SBERT generation.,medium
+52,review_pre_defense,Який GPU для PhD?,g4dn.2xlarge (T4 16GB) — sweet spot.,medium
+52,review_pre_defense,Spot instances знижка?,70-80% від on-demand.,medium
+52,review_pre_defense,Cluster Pool?,Pre-warmed idle pool; 30s start vs 3-5min cold.,medium
+52,review_pre_defense,TRANSFORMERS_CACHE?,`/dbfs/ml/transformers_cache` — інакше redundant downloads.,medium
+52,review_pre_defense,Cost per AL iteration?,~$1.33 (40 min × $2/год GPU).,medium
+52,review_pre_defense,Total cost PhD?,$99 baseline / $60 з spot.,medium
+52,review_pre_defense,Скільки items checklist?,18 (5 Code+Env + 4 Data + 3 Seeds + 3 MLflow + 3 Pipeline).,medium
+52,review_pre_defense,3 critical items?,"C1 (seeds через 5 lib), D1-D3 (MLflow discipline), B3 (FS immutable).",medium
+52,review_pre_defense,AL Loop % бюджету?,80-93% ($92 з $99).,medium
+52,review_pre_defense,3 seeds у PhD?,"42, 1337, 2024 — для Bootstrap CI variance.",medium
+52,review_pre_defense,5-min reviewer check?,Pull repo → install reqs → restore Delta VERSION → re-run → compare MLflow.,medium
+52,review_pre_defense,LLM-as-oracle central paper?,Bansal & Sharma 2024 NAACL.,medium
+52,review_pre_defense,GPT-4 cost vs human на 50K?,$50 vs $5K-25K. Accuracy ≥ human.,medium
+52,review_pre_defense,Contrastive AL score?,Embedding variance K augmentations; high std → query.,medium
+52,review_pre_defense,Prompt-based AL — що оптимізуєм?,Which examples у prompt for ICL (model frozen).,medium
+52,review_pre_defense,Foundation model AL?,Frozen RoBERTa-large + small LR head; better than fine-tune на ≤500 labels.,medium
+52,review_pre_defense,State-of-art 2024 text AL?,BADGE + Contrastive hybrid (Yuan 2024).,medium
+52,review_pre_defense,Contribution vs description?,Contribution = новий + quantified + scoped + bounded.,medium
+52,review_pre_defense,5 елементів contribution?,"Артефакт, novelty, quantified delta, scope, limitations.",medium
+52,review_pre_defense,Sweet spot # contributions?,3-5.,medium
+52,review_pre_defense,Тип твого PhD?,Empirical + System (E+S); не Theoretical.,medium
+52,review_pre_defense,Headline result template?,"""We [verb] [artifact] [quantified delta], demonstrating [finding] under [constraints].""",medium
+52,review_pre_defense,5 червоних прапорців overclaim?,"Universal, SOTA, outperforms, novel, production-ready (без caveat).",medium
+52,review_pre_defense,Standard AL figure format?,"2×2 grid, 4 datasets, learning curves з 95% CI bands.",medium
+52,review_pre_defense,Кольор Random / BADGE?,Random = gray `#7f7f7f`; BADGE = purple `#9467bd`.,medium
+52,review_pre_defense,X-axis linear чи log для AL?,Linear для ≤10K labels.,medium
+52,review_pre_defense,Y-axis zoom convention?,"Zoomed (e.g., 0.75-0.95), не full [0,1].",medium
+52,review_pre_defense,Sort Table 1 by?,AULC descending — best first.,medium
+52,review_pre_defense,Significance markers?,"`*` p<0.05, `**` p<0.01, `***` p<0.001.",medium
+52,review_pre_defense,Чи достатньо `torch.manual_seed(42)`?,Ні. 6+ flags потрібні.,medium
+52,review_pre_defense,3 Python RNGs?,"`random.seed`, `np.random.seed`, `torch.manual_seed`.",medium
+52,review_pre_defense,`PYTHONHASHSEED=0`?,Fix Python hash → set/dict order consistent.,medium
+52,review_pre_defense,`CUBLAS_WORKSPACE_CONFIG=:4096:8`?,Forces cuBLAS deterministic; required для use_deterministic_algorithms на CUDA 10.2+.,medium
+52,review_pre_defense,`cudnn.deterministic` + `benchmark=False`?,Обидва: deterministic algorithm + disable autotuning.,medium
+52,review_pre_defense,Slowdown determinism?,~5-10% per training step.,medium
+52,review_pre_defense,Multi-GPU і determinism?,"Breaks: atomic ops, all-reduce order, gradient acc. Single-GPU only для PhD.",medium
+52,review_pre_defense,Skільки рядків `set_deterministic`?,~15 lines: env vars + 3 RNGs + 4 CUDA flags.,medium
+52,review_pre_defense,IMDb 3-class mapping?,rating 1-4 → negative; 5-6 → neutral; 7-10 → positive.,medium
+52,review_pre_defense,Stanford vs Kaggle datasets?,"Stanford 50K binary; Kaggle 500K, 3-class через rating mapping.",medium
+52,review_pre_defense,Чому F1-macro над accuracy?,Imbalanced classes → accuracy biased; F1-macro per-class fair.,medium
+52,review_pre_defense,Tokens vs word embeddings?,"Tokens = ints; embeddings = vectors (dense, semantic).",medium
+52,review_pre_defense,SBERT для чого?,Sentence-level embeddings (768-dim) для semantic search + AL.,medium
+52,review_pre_defense,DistilBERT vs BERT?,"DistilBERT 67M params (vs BERT 110M); 60% faster, 97% performance.",medium
+52,review_pre_defense,Calibration definition?,Predicted prob ≈ actual accuracy у долго run.,medium
+52,review_pre_defense,ECE — що це?,Expected Calibration Error: weighted avg,medium
+52,review_pre_defense,Чому calibration важлива для AL?,Uncertainty (entropy) trusts model probs; uncalibrated → biased queries.,medium
+52,review_pre_defense,Why simulated oracle для PhD?,"Deterministic, free, fair-across-strategies, reproducible.",medium
+52,review_pre_defense,Pool-based AL loop кроки?,Train → score pool → top-K → oracle → labeled++ → repeat.,medium
+52,review_pre_defense,Cold-start у AL?,Initial labeled = 0; bootstrap через diversity sampling.,medium
+52,review_pre_defense,Seed розмір у PhD?,500 examples balanced через k-means clustering на SBERT.,medium
+52,review_pre_defense,Stratification seed?,Equal per class у seed → fair start всім strategies.,medium
+52,review_pre_defense,Real vs simulated oracle?,"Real: human, noisy, expensive. Simulated: deterministic, free, replicable.",medium
+52,review_pre_defense,Чому baselines критичні?,"""Виграти Random"" — minimum bar; weak baselines artificially inflate results.",medium
+52,review_pre_defense,Як працює Random baseline?,Uniform sample batch_size з unlabeled_pool.,medium
+52,review_pre_defense,LC formula?,`LC(x) = 1 - max p(y,medium
+52,review_pre_defense,Margin formula?,`Margin(x) = p(y_top1,medium
+52,review_pre_defense,Entropy formula?,`H(x) = -Σ p(y,medium
+52,review_pre_defense,QBC ключова ідея?,Ensemble of models → high disagreement → query.,medium
+52,review_pre_defense,QBC агрегація?,Vote entropy or KL divergence між members.,medium
+52,review_pre_defense,BALD intuition?,"""Model unsure, but different models disagree"" — epistemic uncertainty.",medium
+52,review_pre_defense,MC-Dropout?,Dropout at inference T times → distribution of predictions.,medium
+52,review_pre_defense,CoreSet algorithm?,k-Center greedy: max-min distance to covered set.,medium
+52,review_pre_defense,BADGE ключова ідея?,Gradient embeddings × k-means++ → uncertainty + diversity.,medium
+52,review_pre_defense,BADGE gradient формула?,`g(x) = (p(y,medium
+52,review_pre_defense,k-means++ vs random init?,Probabilistic selection by distance²; provably better clustering.,medium
+52,review_pre_defense,6 AL failure modes?,"Cold-start, poor calibration, redundancy, noisy oracle, dist shift, model transfer.",medium
+52,review_pre_defense,AL vs SSL — комплементарні?,"Так: AL = ""які labels""; SSL = ""use unlabeled""; hybrid = AS-SL.",medium
+52,review_pre_defense,AULC формула?,`Σ(f1_i + f1_{i+1})/2 · Δn_i / (n_max - n_min)`.,medium
+52,review_pre_defense,Label Efficiency formula?,`LE = labels_to_τ(Random) / labels_to_τ(strategy)`.,medium
+52,review_pre_defense,Bootstrap CI principle?,Resample with replacement → statistic per resample → distribution.,medium
+52,review_pre_defense,Paired t-test — чому?,Same seeds across strategies → eliminates seed effect → tighter test.,medium
+52,review_pre_defense,Bonferroni при K=8?,`α_corrected = 0.05/8 = 0.00625`.,medium
+52,review_pre_defense,4 шари Medallion?,Bronze → Silver → ML → Gold.,medium
+52,review_pre_defense,Де живе AL у Medallion?,"Silver-ML interface; мутує labeled_pool, unlabeled_pool, al_query_batch, al_iteration_log.",medium
+52,review_pre_defense,Delta Time Travel?,`VERSION AS OF n` — відтворити стан на будь-яку ітерацію.,medium
+52,review_pre_defense,VACUUM retention safe для PhD?,365 днів (8760 hours); default 7 днів — defense-killer.,medium
+52,review_pre_defense,3-level UC namespace?,`catalog.schema.table` — `phd_imdb.silver.labeled_pool`.,medium
