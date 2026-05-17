@@ -871,3 +871,28 @@ day,topic,question,answer,difficulty
 52,review_pre_defense,Delta Time Travel?,`VERSION AS OF n` — відтворити стан на будь-яку ітерацію.,medium
 52,review_pre_defense,VACUUM retention safe для PhD?,365 днів (8760 hours); default 7 днів — defense-killer.,medium
 52,review_pre_defense,3-level UC namespace?,`catalog.schema.table` — `phd_imdb.silver.labeled_pool`.,medium
+53,defense_qa,STAR formula?,Situation → Task → Action → Result (~45s total).,medium
+53,defense_qa,5 defense Q categories?,"Data, Method, Statistics, Engineering, Contribution + Killer + Meta.",medium
+53,defense_qa,Який oracle у нашому PhD?,"Simulated (rating → label deterministic mapping); free, fair, replicable.",medium
+53,defense_qa,Чому не GPT-4-oracle?,"Confounding vars: non-determinism, API drift, rate-limits. Methodology applicable через caching.",medium
+53,defense_qa,BADGE math?,`g(x) = (p(y,medium
+53,defense_qa,Чому BADGE > BALD?,BALD: MC-Dropout overhead + calibration-sensitive + AGNews failure. BADGE robust.,medium
+53,defense_qa,AULC depends on n_max?,Yes — compare ONLY при однаковому budget.,medium
+53,defense_qa,Bootstrap CI for paired diff?,"Resample seeds → diff per resample → CI [Q(.025), Q(.975)].",medium
+53,defense_qa,Bonferroni K=4?,α_corrected = 0.05/4 = 0.0125.,medium
+53,defense_qa,Cohen's d для BADGE vs Random?,1.19 (large effect).,medium
+53,defense_qa,"Чому 3 seeds, не 10?",Cost-rigor trade-off; 3 sufficient for significance; >10 future work.,medium
+53,defense_qa,`set_deterministic` skeleton?,env vars + 3 RNGs + 4 CUDA flags. ~15 lines.,medium
+53,defense_qa,Reviewer 5-min check?,git clone → install reqs → restore Delta → re-run → compare MLflow.,medium
+53,defense_qa,Cost $99 → $60 — як?,Spot 70% off + Feature Store reuse + cluster pools.,medium
+53,defense_qa,3 contributions verbatim?,"(1) First 5-strategy comparison 3-class IMDb, BADGE 8.5× LE; (2) Databricks ref impl 2w→4h; (3) Simulated oracle methodology.",medium
+53,defense_qa,Magic phrase unknown question?,"""Хороше питання, я це не досліджував — але ось як би почав...""",medium
+53,defense_qa,4 limitations?,"Dataset, paradigm, oracle, seeds.",medium
+53,defense_qa,Bansal & Sharma 2024 main finding?,"GPT-4 ≥ human accuracy на простих задачах, 100× cheaper.",medium
+53,defense_qa,Contrastive AL — core idea?,Embedding variance K augmentations; high std → query.,medium
+53,defense_qa,Prompt-based AL — what optimize?,"Which examples у prompt, не which to train on.",medium
+53,defense_qa,7 Survival Rules?,"STAR, quantified, magic-phrase, cite-work, limitations, recite-headline, no-backpedal.",medium
+53,defense_qa,Cohen's d interpretation?,"0.2 small, 0.5 medium, 0.8+ large. Ours 1.19 — large.",medium
+53,defense_qa,Чи pipeline працює на іншому датасеті?,"Dataset-agnostic; tested IMDb-binary, IMDb-3class, AGNews.",medium
+53,defense_qa,Practice frequency headline result?,5× daily protягом 30 days до defense.,medium
+53,defense_qa,Headline result text?,"""BADGE 8.5× LE@90% F1, $60-99 USD, bit-by-bit reproducible на Databricks Medallion.""",medium

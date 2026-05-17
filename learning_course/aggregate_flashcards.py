@@ -33,9 +33,9 @@ def extract_flashcard_sections(content: str):
       - '## 🃏 Блок 2: Flashcard ...' (review days)
     """
     sections = []
-    # Theory/project: '## 🃏 Flashcards' until next '##'
+    # Theory/project: '## 🃏 Flashcards[...optional suffix...]' until next '##'
     for m in re.finditer(
-        r"## 🃏 Flashcards\n+(.*?)(?=\n## |\Z)",
+        r"## 🃏 Flashcards[^\n]*\n+(.*?)(?=\n## |\Z)",
         content,
         flags=re.DOTALL,
     ):
